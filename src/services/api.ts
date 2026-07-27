@@ -1,0 +1,89 @@
+import axios from "axios";
+import type {
+  LoginCredentials,
+  LoginResponse,
+  SignupCredentials,
+  SignupResponse,
+  ApiErrorResponse,
+} from "@/types";
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+  headers: {
+    "Content-Type": "application/json",
+  },
+});
+
+// Attach JWT to every request if available
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem("access_token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Handle 401 — clear tokens on auth failure
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      localStorage.removeItem("access_token");
+      localStorage.removeItem("refresh_token");
+      localStorage.removeItem("current_user");
+    }
+    return Promise.reject(error);
+  },
+);
+
+// --- Auth API ---
+
+export async function signupUser(
+  credentials: SignupCredentials,
+): Promise<SignupResponse> {
+  const { data } = await api.post<SignupResponse>(
+    "/api/v1/auth/signup",
+    credentials,
+  );
+  return data;
+}
+
+export async function loginUser(
+  credentials: LoginCredentials,
+): Promise<LoginResponse> {
+  const { data } = await api.post<LoginResponse>(
+    "/api/v1/auth/login",
+    credentials,
+  );
+
+  // Store tokens & user securely
+  localStorage.setItem("access_token", data.access_token);
+  localStorage.setItem("refresh_token", data.refresh_token);
+  localStorage.setItem("current_user", JSON.stringify(data.user));
+
+  return data;
+}
+
+export function getStoredUser() {
+  const raw = localStorage.getItem("current_user");
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+}
+
+export function getErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data as ApiErrorResponse | undefined;
+    if (data?.detail) return data.detail;
+    if (data?.message) return data.message;
+    if (!error.response) return "Server unavailable. Connection refused.";
+    return `Error ${error.response.status}: Authentication failed.`;
+  }
+  if (error instanceof Error) return error.message;
+  return "An unknown error occurred.";
+}
+
+export default api;
