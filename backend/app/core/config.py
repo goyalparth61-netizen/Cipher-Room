@@ -40,19 +40,41 @@ class Settings(BaseSettings):
     PORT: int = 8000
     DEBUG: bool = False
 
-    # --- CORS ---
-    CORS_ORIGINS: List[str] = ["http://localhost:5173", "http://localhost:3000"]
+# --- CORS ---
+    CORS_ORIGINS: List[str] = [
+        "http://localhost:5173",
+        "http://localhost:3000",
+        "http://127.0.0.1:5173",
+        "http://127.0.0.1:3000",
+    ]
 
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def parse_cors_origins(cls, value: str | List[str]) -> List[str]:
-        """Allow CORS_ORIGINS to be passed as a JSON string in env."""
+        """Allow CORS_ORIGINS to be passed as a JSON string in env.
+        Always ensures both localhost and 127.0.0.1 variants are present.
+        """
+        origins: List[str]
         if isinstance(value, str):
             try:
-                return json.loads(value)
+                origins = json.loads(value)
             except json.JSONDecodeError:
-                return [origin.strip() for origin in value.split(",")]
-        return value
+                origins = [origin.strip() for origin in value.split(",")]
+        else:
+            origins = value
+
+        # Always include both localhost and 127.0.0.1 variants
+        extra = []
+        for origin in origins:
+            host = origin.replace("localhost", "127.0.0.1")
+            if host != origin and host not in origins:
+                extra.append(host)
+            host2 = origin.replace("127.0.0.1", "localhost")
+            if host2 != origin and host2 not in origins:
+                extra.append(host2)
+        origins.extend(extra)
+
+        return origins
 
     @field_validator("SECRET_KEY")
     @classmethod

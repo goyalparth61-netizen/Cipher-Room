@@ -68,6 +68,52 @@ export interface UserProfile {
   updated_at: string;
 }
 
+// --- Profile Types ---
+
+export interface RankInfo {
+  title: string;
+  level: number;
+  xpCurrent: number;
+  xpMax: number;
+}
+
+export interface PlayerStats {
+  missionsCompleted: number;
+  successRate: number;
+  totalTimePlayed: number;
+  longestStreak: number;
+  currentStreak: number;
+  eventsParticipated: number;
+  leaderboardRank: number;
+  achievementsUnlocked: number;
+  bestCompletionTime: number;
+}
+
+export interface Achievement {
+  id: string;
+  title: string;
+  description: string;
+  icon: string;
+  unlocked: boolean;
+  unlockedAt?: string;
+}
+
+export interface ActivityEntry {
+  id: string;
+  type: "achievement" | "mission" | "event" | "account";
+  title: string;
+  description: string;
+  timestamp: string;
+}
+
+export interface ProfileData {
+  user: UserProfile;
+  rank: RankInfo;
+  stats: PlayerStats;
+  achievements: Achievement[];
+  recentActivity: ActivityEntry[];
+}
+
 export interface LoginResponse {
   access_token: string;
   refresh_token: string;
@@ -80,4 +126,42 @@ export interface ApiErrorResponse {
   message: string;
   detail?: string;
   status_code?: number;
+}
+
+// --- Profile Settings Types ---
+
+export interface UpdateProfilePayload {
+  username?: string;
+  email?: string;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+}
+
+export interface NotificationSettings {
+  mission_updates: boolean;
+  achievement_alerts: boolean;
+  leaderboard_updates: boolean;
+  security_alerts: boolean;
+}
+
+export interface NotificationSettingsPayload {
+  mission_updates?: boolean;
+  achievement_alerts?: boolean;
+  leaderboard_updates?: boolean;
+  security_alerts?: boolean;
+}
+
+export interface PrivacySettings {
+  profile_visibility: boolean;
+  online_status: boolean;
+  activity_sharing: boolean;
+}
+
+export interface PrivacySettingsPayload {
+  profile_visibility?: boolean;
+  online_status?: boolean;
+  activity_sharing?: boolean;
 }

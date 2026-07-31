@@ -18,7 +18,6 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -90,6 +89,28 @@ class User(Base):
         nullable=False,
         comment="Last update timestamp",
     )
+    # Profile settings stored as simple columns
+    notification_mission_updates: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    notification_achievement_alerts: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    notification_leaderboard_updates: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    notification_security_alerts: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    privacy_profile_visibility: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False, comment="True = public, False = private"
+    )
+    privacy_online_status: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    privacy_activity_sharing: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+  )
 
     # Relationships
     refresh_tokens: Mapped[list["RefreshToken"]] = relationship(

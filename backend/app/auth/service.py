@@ -138,6 +138,10 @@ async def authenticate_user(
     # Update last login timestamp
     user.last_login = datetime.now(timezone.utc)
     await db.flush()
+    # Refresh user to load server-generated updated_at value
+    # Without this, accessing user.updated_at triggers a lazy-load
+    # outside the async context, causing MissingGreenlet error
+    await db.refresh(user)
 
     return user
 
@@ -360,3 +364,112 @@ async def get_user_by_email(db: AsyncSession, email: str) -> User | None:
     """
     result = await db.execute(select(User).where(User.email == email))
     return result.scalar_one_or_none()
+
+
+async def update_user_profile(
+    db: AsyncSession,
+    user: User,
+    username: str | None = None,
+    email: str | None = None,
+) -> User:
+    """
+    Update a user's profile fields.
+
+    Args:
+        db: Database session.
+        user: The user to update.
+        username: New username (optional).
+        email: New email (optional).
+
+    Returns:
+        User: Updated user instance.
+
+    Raises:
+        DuplicateUsernameException: If username is taken.
+        DuplicateEmailException: If email is taken.
+    """
+    if username is not None and username != user.username:
+        existing = await db.execute(
+            select(User).where(User.username == username, User.id != user.id)
+        )
+        if existing.scalar_one_or_none():
+            raise DuplicateUsernameException(username)
+        user.username = username
+
+    if email is not None and email != user.email:
+        existing = await db.execute(
+            select(User).where(User.email == email, User.id != user.id)
+        )
+        if existing.scalar_one_or_none():
+            raise DuplicateEmailException(email)
+        user.email = email
+
+    await db.flush()
+    await db.refresh(user)
+    return user
+
+
+async def change_user_password(
+    db: AsyncSession,
+    user: User,
+    current_password: str,
+    new_password: str,
+) -> None:
+    """
+    Change a user's password after verifying the current one.
+
+    Args:
+        db: Database session.
+        user: The user to update.
+        current_password: Current password for verification.
+        new_password: New password to set.
+
+    Raises:
+        InvalidCredentialsException: If current password is wrong.
+    """
+    if not verify_password(current_password, user.password_hash):
+        raise InvalidCredentialsException()
+
+    user.password_hash = hash_password(new_password)
+    await db.flush()
+
+
+async def update_notification_settings(
+    db: AsyncSession,
+    user: User,
+    mission_updates: bool | None = None,
+    achievement_alerts: bool | None = None,
+    leaderboard_updates: bool | None = None,
+    security_alerts: bool | None = None,
+) -> User:
+    """Update notification preferences for a user."""
+    if mission_updates is not None:
+        user.notification_mission_updates = mission_updates
+    if achievement_alerts is not None:
+        user.notification_achievement_alerts = achievement_alerts
+    if leaderboard_updates is not None:
+        user.notification_leaderboard_updates = leaderboard_updates
+    if security_alerts is not None:
+        user.notification_security_alerts = security_alerts
+    await db.flush()
+    await db.refresh(user)
+    return user
+
+
+async def update_privacy_settings(
+    db: AsyncSession,
+    user: User,
+    profile_visibility: bool | None = None,
+    online_status: bool | None = None,
+    activity_sharing: bool | None = None,
+) -> User:
+    """Update privacy settings for a user."""
+    if profile_visibility is not None:
+        user.privacy_profile_visibility = profile_visibility
+    if online_status is not None:
+        user.privacy_online_status = online_status
+    if activity_sharing is not None:
+        user.privacy_activity_sharing = activity_sharing
+    await db.flush()
+    await db.refresh(user)
+    return user

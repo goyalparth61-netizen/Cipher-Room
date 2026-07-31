@@ -8,7 +8,7 @@ import type {
 } from "@/types";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
+  baseURL: import.meta.env.VITE_API_URL || "http://127.0.0.1:8001",
   headers: {
     "Content-Type": "application/json",
   },
@@ -51,17 +51,18 @@ export async function signupUser(
 export async function loginUser(
   credentials: LoginCredentials,
 ): Promise<LoginResponse> {
-  const { data } = await api.post<LoginResponse>(
-    "/api/v1/auth/login",
-    credentials,
-  );
+  const { data: response } = await api.post("/api/v1/auth/login", credentials);
+
+  // Backend wraps all responses in APIResponse { success, data, message, error }
+  // Extract the actual payload from response.data
+  const payload = response.data as LoginResponse;
 
   // Store tokens & user securely
-  localStorage.setItem("access_token", data.access_token);
-  localStorage.setItem("refresh_token", data.refresh_token);
-  localStorage.setItem("current_user", JSON.stringify(data.user));
+  localStorage.setItem("access_token", payload.access_token);
+  localStorage.setItem("refresh_token", payload.refresh_token);
+  localStorage.setItem("current_user", JSON.stringify(payload.user));
 
-  return data;
+  return payload;
 }
 
 export function getStoredUser() {
@@ -84,6 +85,55 @@ export function getErrorMessage(error: unknown): string {
   }
   if (error instanceof Error) return error.message;
   return "An unknown error occurred.";
+}
+
+// --- Profile API ---
+
+export async function fetchProfile() {
+  const { data } = await api.get("/api/v1/auth/me");
+  return data;
+}
+
+export async function logoutUser() {
+  const { data } = await api.post("/api/v1/auth/logout");
+  return data;
+}
+
+// --- Profile Settings API ---
+
+export async function updateProfile(payload: {
+  username?: string;
+  email?: string;
+}) {
+  const { data } = await api.put("/api/v1/auth/me", payload);
+  return data;
+}
+
+export async function changePassword(payload: {
+  current_password: string;
+  new_password: string;
+}) {
+  const { data } = await api.post("/api/v1/auth/change-password", payload);
+  return data;
+}
+
+export async function updateNotificationSettings(payload: {
+  mission_updates?: boolean;
+  achievement_alerts?: boolean;
+  leaderboard_updates?: boolean;
+  security_alerts?: boolean;
+}) {
+  const { data } = await api.put("/api/v1/auth/notifications", payload);
+  return data;
+}
+
+export async function updatePrivacySettings(payload: {
+  profile_visibility?: boolean;
+  online_status?: boolean;
+  activity_sharing?: boolean;
+}) {
+  const { data } = await api.put("/api/v1/auth/privacy", payload);
+  return data;
 }
 
 export default api;

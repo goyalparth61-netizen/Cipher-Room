@@ -6,14 +6,6 @@ interface EntrySequenceProps {
   onComplete: () => void;
 }
 
-/* ── SCENE TIMING (seconds) ───────────────────────────────────── */
-const T = {
-  AUTHORIZATION: 1.8,
-  VERIFICATION: 2.0,
-  FACILITY_ACCESS: 2.5,
-  WELCOME: 1.8,
-};
-
 type Scene = "authorization" | "verification" | "facility" | "welcome" | "done";
 
 /* ── SCENE 1: Authorization ───────────────────────────────────── */
@@ -53,7 +45,6 @@ function SceneAuthorization({ onDone }: { onDone: () => void }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.3 }}
     >
-      {/* Red pulse */}
       {phase === "pulse" && (
         <motion.div
           className="absolute inset-0"
@@ -67,7 +58,6 @@ function SceneAuthorization({ onDone }: { onDone: () => void }) {
         />
       )}
 
-      {/* Glitch — short, subtle */}
       {phase === "glitch" && (
         <motion.div
           className="absolute inset-0"
@@ -88,7 +78,6 @@ function SceneAuthorization({ onDone }: { onDone: () => void }) {
         </motion.div>
       )}
 
-      {/* Fade to black */}
       {phase === "fade" && (
         <motion.div
           className="absolute inset-0 bg-black"
@@ -115,7 +104,6 @@ function SceneVerification({ onDone }: { onDone: () => void }) {
 
   useEffect(() => {
     if (!typingComplete) return;
-    // Let ACCESS GRANTED breathe for a moment
     const t = setTimeout(() => setCanExit(true), 500);
     return () => clearTimeout(t);
   }, [typingComplete]);
@@ -136,7 +124,6 @@ function SceneVerification({ onDone }: { onDone: () => void }) {
     >
       <div className="max-w-md w-full px-6">
         <div className="border border-red-900/30 bg-[#0a0a0a]/95 p-5 rounded-sm">
-          {/* Header */}
           <div className="flex items-center gap-2 mb-3 pb-3 border-b border-red-900/20">
             <div className="w-2 h-2 rounded-full bg-red-600" />
             <span className="text-[10px] text-red-400/60 tracking-widest uppercase font-orbitron">
@@ -150,7 +137,6 @@ function SceneVerification({ onDone }: { onDone: () => void }) {
             className="min-h-[140px]"
           />
 
-          {/* Status indicator — appears after typing done */}
           {typingComplete && (
             <motion.div
               className="mt-3 pt-3 border-t border-red-900/20"
@@ -176,11 +162,8 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    // Door starts opening after a brief pause
     const t1 = setTimeout(() => setDoorOpen(true), 400);
-    // Begin fade out after door is fully open + breathing room
     const t2 = setTimeout(() => setFadeOut(true), 2000);
-    // Call onDone after fade completes
     const t3 = setTimeout(onDone, 2500);
     return () => {
       clearTimeout(t1);
@@ -197,10 +180,8 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.5, ease: "easeInOut" }}
     >
-      {/* Scene background — dark atmospheric gradient */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-[#0a0a0a] to-[#050505]" />
 
-      {/* Light spill from behind door — grows as door opens */}
       <motion.div
         className="absolute inset-0"
         initial={{ opacity: 0 }}
@@ -212,12 +193,9 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
         }}
       />
 
-      {/* Door frame */}
       <div className="relative w-56 h-80 z-10">
-        {/* Door frame border */}
         <div className="absolute inset-0 border-2 border-red-900/40" />
 
-        {/* Left door */}
         <motion.div
           className="absolute top-0 left-0 w-1/2 h-full bg-gradient-to-r from-[#1a1a1a] to-[#0d0d0d] border-r border-red-900/30 flex items-center justify-center overflow-hidden"
           animate={doorOpen ? { x: "-105%" } : { x: 0 }}
@@ -228,7 +206,6 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
           </span>
         </motion.div>
 
-        {/* Right door */}
         <motion.div
           className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-[#1a1a1a] to-[#0d0d0d] border-l border-red-900/30 flex items-center justify-center overflow-hidden"
           animate={doorOpen ? { x: "105%" } : { x: 0 }}
@@ -239,7 +216,6 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
           </span>
         </motion.div>
 
-        {/* Center lock — fades and shrinks */}
         <motion.div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-20"
           animate={
@@ -265,175 +241,35 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
             </svg>
           </div>
         </motion.div>
-
-        {/* Gap light — light spilling through the opening */}
-        <motion.div
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-0 h-full z-10"
-          animate={doorOpen ? { width: "40%" } : { width: "0%" }}
-          transition={{ duration: 1.0, ease: "easeInOut" }}
-          style={{
-            background:
-              "linear-gradient(90deg, rgba(255,180,100,0.08) 0%, rgba(255,200,150,0.12) 50%, rgba(255,180,100,0.08) 100%)",
-          }}
-        />
-
-        {/* Smoke particles — subtle rising effect */}
-        {doorOpen && (
-          <div className="absolute inset-0 z-0 pointer-events-none">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <motion.div
-                key={i}
-                className="absolute w-8 h-8 rounded-full"
-                style={{
-                  background:
-                    "radial-gradient(ellipse, rgba(200,200,200,0.03) 0%, transparent 70%)",
-                  left: `${30 + i * 10}%`,
-                  bottom: "10%",
-                }}
-                initial={{ opacity: 0, y: 0, scale: 0.5 }}
-                animate={{
-                  opacity: [0, 0.15, 0],
-                  y: [-40, -120],
-                  x: [0, (i % 2 === 0 ? 1 : -1) * 15],
-                  scale: [0.5, 1.8, 2.5],
-                }}
-                transition={{
-                  duration: 2.5 + i * 0.3,
-                  ease: "easeInOut",
-                  repeat: Infinity,
-                  delay: i * 0.4,
-                }}
-              />
-            ))}
-          </div>
-        )}
       </div>
 
-      {/* Status text below door */}
-      <motion.div
-        className="absolute bottom-24 left-1/2 -translate-x-1/2 z-10"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
-      >
-        <motion.p
-          className="text-[10px] tracking-[0.2em] font-orbitron"
-          animate={
-            doorOpen
-              ? { color: "rgba(0, 255, 100, 0.7)" }
-              : { color: "rgba(255, 27, 27, 0.6)" }
-          }
-          transition={{ duration: 0.8, ease: "easeInOut" }}
-        >
-          {doorOpen ? "DOOR UNLOCKED" : "UNLOCKING..."}
-        </motion.p>
-      </motion.div>
-
-      {/* Camera push — slow zoom effect */}
-      <motion.div
-        className="absolute inset-0 z-0"
-        initial={{ scale: 1 }}
-        animate={doorOpen ? { scale: 1.08 } : { scale: 1 }}
-        transition={{ duration: 2.0, ease: "easeInOut" }}
-        style={{
-          background:
-            "radial-gradient(ellipse at 50% 55%, transparent 40%, rgba(5,5,5,0.4) 100%)",
-        }}
-      />
-
-      {/* Vignette intensifies during push */}
-      <motion.div
-        className="absolute inset-0 z-0 pointer-events-none"
-        initial={{ opacity: 0.2 }}
-        animate={doorOpen ? { opacity: 0.5 } : { opacity: 0.2 }}
-        transition={{ duration: 1.8, ease: "easeInOut" }}
-        style={{
-          background:
-            "radial-gradient(ellipse at center, transparent 40%, rgba(5,5,5,0.7) 100%)",
-        }}
-      />
-
-      {/* Fade out transition */}
       {fadeOut && (
         <motion.div
-          className="absolute inset-0 z-30 bg-black"
+          className="absolute inset-0 bg-black z-30"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.6, ease: "easeInOut" }}
+          transition={{ duration: 1.0, ease: "easeInOut" }}
         />
       )}
     </motion.div>
   );
 }
 
-/* ── SCENE 4: Welcome ─────────────────────────────────────────── */
+/* ── SCENE 4: Welcome Message ───────────────────────────────── */
 function SceneWelcome({ onDone }: { onDone: () => void }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [fadeOut, setFadeOut] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const [canExit, setCanExit] = useState(false);
 
   useEffect(() => {
-    const t = setTimeout(() => setFadeOut(true), 1200);
-    const t2 = setTimeout(onDone, 1800);
+    const t1 = setTimeout(() => setVisible(true), 200);
+    const t2 = setTimeout(() => setCanExit(true), 2000);
+    const t3 = setTimeout(onDone, 2500);
     return () => {
-      clearTimeout(t);
+      clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
     };
   }, [onDone]);
-
-  // ARES hologram — pulsing wireframe circle
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    let frame: number;
-    let time = 0;
-
-    const draw = () => {
-      time += 0.015;
-      ctx.clearRect(0, 0, 80, 80);
-
-      const cx = 40,
-        cy = 40,
-        r = 28;
-
-      // Outer ring — pulsing
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255, 27, 27, ${0.25 + Math.sin(time) * 0.1})`;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      // Inner ring — counter-rotating
-      ctx.beginPath();
-      ctx.arc(cx, cy, r * 0.65, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255, 27, 27, ${0.15 + Math.sin(time * 1.3) * 0.06})`;
-      ctx.lineWidth = 0.6;
-      ctx.stroke();
-
-      // Crosshairs
-      ctx.beginPath();
-      ctx.moveTo(cx - r - 4, cy);
-      ctx.lineTo(cx + r + 4, cy);
-      ctx.moveTo(cx, cy - r - 4);
-      ctx.lineTo(cx, cy + r + 4);
-      ctx.strokeStyle = `rgba(255, 27, 27, 0.08)`;
-      ctx.lineWidth = 0.4;
-      ctx.stroke();
-
-      // Center dot
-      ctx.beginPath();
-      ctx.arc(cx, cy, 3, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(255, 27, 27, ${0.35 + Math.sin(time * 0.8) * 0.1})`;
-      ctx.fill();
-
-      frame = requestAnimationFrame(draw);
-    };
-
-    draw();
-    return () => cancelAnimationFrame(frame);
-  }, []);
 
   return (
     <motion.div
@@ -441,119 +277,68 @@ function SceneWelcome({ onDone }: { onDone: () => void }) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.7, ease: "easeInOut" }}
+      transition={{ duration: 0.5, ease: "easeInOut" }}
     >
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[#050505] via-[#0a0a0a] to-[#050505]" />
-
-      {/* ARES hologram */}
       <motion.div
-        className="relative z-10"
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.8, ease: "easeInOut" }}
+        className="text-center"
+        initial={{ opacity: 0, y: 20 }}
+        animate={visible ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+        transition={{ duration: 0.8, ease: [0.25, 0.46, 0.45, 0.94] }}
       >
-        <div className="text-center">
-          {/* Hologram canvas */}
-          <div className="w-20 h-20 mx-auto mb-5 relative">
-            <canvas
-              ref={canvasRef}
-              width={80}
-              height={80}
-              className="w-full h-full"
-            />
-
-            {/* Holographic glow */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{
-                background:
-                  "radial-gradient(ellipse at center, rgba(255,27,27,0.06) 0%, transparent 60%)",
-              }}
-            />
-          </div>
-
-          {/* Welcome text */}
-          <motion.p
-            className="text-[12px] tracking-[0.25em] text-red-400/70 font-orbitron mb-2"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6, ease: "easeInOut" }}
-          >
-            WELCOME, OPERATOR
-          </motion.p>
-
-          <motion.p
-            className="text-[14px] tracking-[0.15em] text-[#eeeeee]/80"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6, ease: "easeInOut" }}
-          >
-            Facility access granted.
-          </motion.p>
-
-          {/* Decorative line */}
-          <motion.div
-            className="mx-auto mt-5 w-12 h-[1px] bg-gradient-to-r from-transparent via-red-500/40 to-transparent"
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 0.8, duration: 0.5, ease: "easeInOut" }}
-          />
+        <p className="text-[10px] tracking-[0.3em] text-red-500/60 font-orbitron mb-3">
+          FACILITY ACCESS — GRANTED
+        </p>
+        <h1 className="text-4xl md:text-5xl font-orbitron font-bold tracking-[0.1em] text-[#eeeeee]">
+          WELCOME, <span className="text-red-500/90">OPERATOR</span>
+        </h1>
+        <div className="mt-6 flex items-center justify-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
+          <span className="text-[10px] tracking-[0.15em] text-green-400/60 font-mono">
+            SYSTEM READY
+          </span>
         </div>
       </motion.div>
-
-      {/* Fade to black for transition to /home */}
-      {fadeOut && (
-        <motion.div
-          className="absolute inset-0 z-20 bg-black"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, ease: "easeInOut" }}
-        />
-      )}
     </motion.div>
   );
 }
 
-/* ── MASTER CONTROLLER ─────────────────────────────────────────── */
-export default function EntrySequence({ onComplete }: EntrySequenceProps) {
-  const [scene, setScene] = useState<Scene>("authorization");
+/* ── ENTRY SEQUENCE ──────────────────────────────────────────── */
+const SCENES: Scene[] = [
+  "authorization",
+  "verification",
+  "facility",
+  "welcome",
+  "done",
+];
 
-  const advance = useCallback(() => {
-    setScene((prev) => {
-      switch (prev) {
-        case "authorization":
-          return "verification";
-        case "verification":
-          return "facility";
-        case "facility":
-          return "welcome";
-        case "welcome":
-          return "done";
-        default:
-          return "done";
-      }
-    });
+export default function EntrySequence({ onComplete }: EntrySequenceProps) {
+  const [currentSceneIndex, setCurrentSceneIndex] = useState(0);
+  const scene = SCENES[currentSceneIndex];
+
+  const advanceScene = useCallback(() => {
+    setCurrentSceneIndex((prev) => Math.min(prev + 1, SCENES.length - 1));
   }, []);
 
   useEffect(() => {
-    if (scene !== "done") return;
-    const t = setTimeout(onComplete, 300);
-    return () => clearTimeout(t);
+    if (scene === "done") {
+      onComplete();
+    }
   }, [scene, onComplete]);
 
   return (
     <AnimatePresence mode="wait">
       {scene === "authorization" && (
-        <SceneAuthorization key="authz" onDone={advance} />
+        <SceneAuthorization key="auth" onDone={advanceScene} />
       )}
       {scene === "verification" && (
-        <SceneVerification key="verify" onDone={advance} />
+        <SceneVerification key="verify" onDone={advanceScene} />
       )}
       {scene === "facility" && (
-        <SceneFacility key="facility" onDone={advance} />
+        <SceneFacility key="facility" onDone={advanceScene} />
       )}
-      {scene === "welcome" && <SceneWelcome key="welcome" onDone={advance} />}
+      {scene === "welcome" && (
+        <SceneWelcome key="welcome" onDone={advanceScene} />
+      )}
     </AnimatePresence>
   );
 }

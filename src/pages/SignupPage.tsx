@@ -247,6 +247,7 @@ export default function SignupPage() {
             style={{
               boxShadow:
                 "0 0 30px rgba(255,27,27,0.08), inset 0 1px 0 rgba(255,27,27,0.1)",
+              pointerEvents: "auto",
             }}
           >
             {/* Glowing border overlay */}
@@ -625,10 +626,7 @@ export default function SignupPage() {
                     <motion.div variants={itemVariants} className="pt-2">
                       <motion.button
                         type="submit"
-                        disabled={
-                          isSubmitting ||
-                          (!!passwordValue && !allPasswordChecksPassed)
-                        }
+                        disabled={isSubmitting}
                         className="relative w-full overflow-hidden rounded-lg px-6 py-3 font-orbitron text-sm tracking-[0.2em] uppercase text-white border border-red-700/60 transition-all duration-300 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                         whileHover={{
                           scale: 1.015,

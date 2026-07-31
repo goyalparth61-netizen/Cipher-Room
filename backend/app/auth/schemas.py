@@ -200,3 +200,56 @@ class MeResponse(BaseModel):
 
     user: UserResponse = Field(..., description="Current authenticated user")
 
+
+# --- Profile Update Schemas ---
+
+class UpdateProfileRequest(BaseModel):
+    """Request schema for updating user profile."""
+
+    username: Optional[str] = Field(
+        None, min_length=USERNAME_MIN, max_length=USERNAME_MAX,
+        description="New username (3-20 chars, letters/numbers/underscores)",
+    )
+    email: Optional[EmailStr] = Field(
+        None, description="New email address",
+    )
+
+    @field_validator("username")
+    @classmethod
+    def check_username(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        return validate_username(value)
+
+
+class ChangePasswordRequest(BaseModel):
+    """Request schema for changing password."""
+
+    current_password: str = Field(..., description="Current password")
+    new_password: str = Field(
+        ..., min_length=PASSWORD_MIN,
+        description="New password (8+ chars, upper, lower, number)",
+    )
+
+    @field_validator("new_password")
+    @classmethod
+    def check_new_password(cls, value: str) -> str:
+        return validate_password(value)
+
+
+class NotificationSettingsRequest(BaseModel):
+    """Request schema for updating notification preferences."""
+
+    mission_updates: Optional[bool] = Field(None, description="Mission updates")
+    achievement_alerts: Optional[bool] = Field(None, description="Achievement alerts")
+    leaderboard_updates: Optional[bool] = Field(None, description="Leaderboard updates")
+    security_alerts: Optional[bool] = Field(None, description="Security alerts")
+
+
+class PrivacySettingsRequest(BaseModel):
+    """Request schema for updating privacy settings."""
+
+    profile_visibility: Optional[bool] = Field(None, description="Profile visibility (public/private)")
+    online_status: Optional[bool] = Field(None, description="Show online status")
+    activity_sharing: Optional[bool] = Field(None, description="Share activity")
+

@@ -15,16 +15,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.auth.dependencies import get_current_user
 from app.auth.models import User
 from app.auth.schemas import (
+    ChangePasswordRequest,
     LoginRequest,
+    NotificationSettingsRequest,
+    PrivacySettingsRequest,
     RefreshTokenRequest,
     SignupRequest,
+    UpdateProfileRequest,
 )
 from app.auth.service import (
     authenticate_user,
+    change_user_password,
     create_user,
     generate_tokens,
     refresh_access_token,
     revoke_user_tokens,
+    update_notification_settings,
+    update_privacy_settings,
+    update_user_profile,
 )
 from app.common.response import APIResponse
 from app.core.database import get_db
@@ -203,5 +211,96 @@ async def get_me(
             }
         },
         message="User profile retrieved successfully",
+    )
+
+
+@router.put("/me", summary="Update current user profile")
+async def update_me(
+    request: UpdateProfileRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update the authenticated user's profile (username, email)."""
+    user = await update_user_profile(
+        db=db,
+        user=current_user,
+        username=request.username,
+        email=request.email,
+    )
+    return APIResponse.success(
+        data={
+            "user": {
+                "id": user.id,
+                "username": user.username,
+                "email": user.email,
+                "xp": user.xp,
+                "coins": user.coins,
+                "is_active": user.is_active,
+                "last_login": user.last_login.isoformat() if user.last_login else None,
+                "created_at": user.created_at.isoformat() if user.created_at else None,
+                "updated_at": user.updated_at.isoformat() if user.updated_at else None,
+            }
+        },
+        message="Profile updated successfully",
+    )
+
+
+@router.post("/change-password", summary="Change account password")
+async def change_password(
+    request: ChangePasswordRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Change the authenticated user's password."""
+    await change_user_password(
+        db=db,
+        user=current_user,
+        current_password=request.current_password,
+        new_password=request.new_password,
+    )
+    return APIResponse.success(
+        data=None,
+        message="Password changed successfully",
+    )
+
+
+@router.put("/notifications", summary="Update notification preferences")
+async def update_notifications(
+    request: NotificationSettingsRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update notification preferences for the authenticated user."""
+    await update_notification_settings(
+        db=db,
+        user=current_user,
+        mission_updates=request.mission_updates,
+        achievement_alerts=request.achievement_alerts,
+        leaderboard_updates=request.leaderboard_updates,
+        security_alerts=request.security_alerts,
+    )
+    return APIResponse.success(
+        data=None,
+        message="Notification preferences updated",
+    )
+
+
+@router.put("/privacy", summary="Update privacy settings")
+async def update_privacy(
+    request: PrivacySettingsRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    """Update privacy settings for the authenticated user."""
+    await update_privacy_settings(
+        db=db,
+        user=current_user,
+        profile_visibility=request.profile_visibility,
+        online_status=request.online_status,
+        activity_sharing=request.activity_sharing,
+    )
+    return APIResponse.success(
+        data=None,
+        message="Privacy settings updated",
     )
 

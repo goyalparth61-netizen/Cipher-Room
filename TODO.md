@@ -1,24 +1,37 @@
-# Implementation Plan — Completed ✅
+# Profile Redesign TODO
 
-## Step 1: Update LoginPage background + fix navigation ✅
+## Phase 1: Backend
 
-- [x] Replaced `background_img.png` with `login_page_background.jpeg`
-- [x] Removed `e.preventDefault()` from "Create Account" link
+- [x] Add `update_profile` endpoint (PUT /auth/me)
+- [x] Add `change_password` endpoint (POST /auth/change-password)
+- [x] Add notification/privacy settings models & endpoints
+- [x] Add request/response schemas
 
-## Step 2: Add Signup types to types/index.ts ✅
+## Phase 2: Frontend Service & Types
 
-- [x] Added `SignupCredentials` interface
-- [x] Added `SignupResponse` interface
-- [x] Added `SignupFormValues` interface
+- [x] Add new API functions (updateProfile, changePassword, etc.)
+- [x] Add new TypeScript types
 
-## Step 3: Add signupUser API function ✅
+## Phase 3: Profile Components
 
-- [x] Added `signupUser` function to api.ts
+- [x] Update StatCard - Lucide icons, improved styling
+- [x] Update AchievementCard - replace emoji with Lucide
+- [x] Update AchievementGrid - Lucide icons
+- [x] Update ActivityTimeline - Lucide icons
+- [x] Update SettingsPanel - wire up modals, replace emoji
+- [x] Update InventoryPanel - replace emoji
+- [x] Update EventIdentityCard - replace emoji
+- [x] Update ProfileSidebar - cleaner styling
 
-## Step 4: Create SignupPage.tsx ✅
+## Phase 4: New Components
 
-- [x] Created new signup page reusing same visual language
+- [x] Toast component
+- [x] EditProfileModal
+- [x] ChangePasswordModal
+- [x] NotificationSettings
+- [x] PrivacySettings
 
-## Step 5: Update App.tsx routing ✅
+## Phase 5: ProfilePage Restructure
 
-- [x] Added `/signup` route
+- [x] Restructure layout with new color palette
+- [x] Improve spacing, hierarchy, responsiveness
