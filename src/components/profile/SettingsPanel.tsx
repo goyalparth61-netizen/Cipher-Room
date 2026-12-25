@@ -8,14 +8,12 @@ import {
   Eye,
   LogOut,
   ChevronRight,
-  Loader2,
 } from "lucide-react";
-import { logoutUser, getErrorMessage } from "@/services/api";
+import { logoutUser } from "@/services/api";
 import EditProfileModal from "./EditProfileModal";
 import ChangePasswordModal from "./ChangePasswordModal";
 import NotificationSettings from "./NotificationSettings";
 import PrivacySettingsModal from "./PrivacySettings";
-import { showToast } from "@/components/ui/Toast";
 
 interface SettingsPanelProps {
   username: string;
@@ -170,3 +168,4 @@ function SettingsPanelComponent({
 }
 
 export const SettingsPanel = memo(SettingsPanelComponent);
+

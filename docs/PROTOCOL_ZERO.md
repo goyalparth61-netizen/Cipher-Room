@@ -1,48 +1,26 @@
 # CiPher Room — Protocol: Zero
-## First playable development release (0.1.0)
+## Cinematic development build 0.2.0
+The original authentication/profile portal remains available at /legacy. The game is the default entry and is now a separately bundled Vite page at /protocol-zero/index.html.
 
-### Repository audit
-- Root Vite + React + TypeScript frontend is the active project. Original landing, login, signup, home and protected profile routes exist. JWT API and FastAPI auth/profile backend already exist.
-- The separate client/ React scaffold includes empty pages/routes/services; it is not the active game entry.
-- FastAPI events service is scaffolded; no authenticated campaign persistence was found in the route overview.
-- The old root entry is preserved as /legacy. Login, signup, home and profile remain at their existing URLs; no backend code is removed.
-- Known security debt: tracked .env files and a SQLite database exist in the public repository. Their values were not read. Treat their contents as potentially exposed, rotate real credentials, remove those files from tracking and review history before deployment. Existing token storage/security has not been upgraded.
-- Original main preserved on backup/pre-protocol-zero; development isolated on protocol-zero/vertical-slice.
-
-### Run on Windows (PowerShell)
-From the repository:
+### Windows / VS Code
 ```powershell
 git switch protocol-zero/vertical-slice
-py -m http.server 4173 --directory public
+git pull --ff-only
+npm.cmd ci
+npm.cmd run dev
 ```
-Open http://localhost:4173/protocol-zero/index.html in a desktop browser with WebGL2 enabled.
-For the original integrated Vite project:
-```powershell
-npm install
-npm run dev
-```
-Open the Vite URL. The root entry sends you to the new standalone game; /legacy preserves the original landing page. The legacy backend can be configured separately following its existing README.
+Open http://localhost:5173/protocol-zero/index.html (use the actual Vite port). The old standalone Python server no longer works because Three.js is bundled by Vite. For production: npm.cmd run build; npm.cmd run preview. Serve the complete dist folder, including the assets folder.
 
-### Scope and architecture
-One complete mission designed as an offline, first-person vertical slice. Explore the containment chamber, collect the keycard, use an isolated virtual shell (ls, cd, cat, grep, find, pwd, help, clear, unlock), investigate a seeded access token, unlock the bulkhead and leave via the emergency passage. Training has no time limit or scares. Hardcore has one hint. No arbitrary commands or external network requests are available in the simulation.
+### Mission 01 — The Awakening
+The first mission spans a 12 m containment chamber, an approximately 8 m service tunnel and a 12 m incident-response wing. Four mandatory objectives: find the physical keycard; investigate hidden virtual Linux files and unlock bulkhead; analyze synthetic authentication logs at IR-02; activate extraction gate. A welcome tutorial explains WASD, mouse/arrow look and E. The HUD gives a compass arrow, distance, turn direction, current objective and progress; J opens the journal. The terminal has a step-by-step walkthrough. H requests a hint. Training mode removes the timer and horror. No commands operate on actual external systems.
 
-- engine.js: original WebGL2 scene, batched static geometry and simple point-light/fog/flashlight shader, collision geometry and door states.
-- mission.js: deterministic seed and command validator, timer, completion, persistence.
-- game.js: first-person input, UI, screen states, audio, environmental horror director, subtitles, local checkpoints.
-- Native WebGL2 deliberately replaces the suggested R3F stack for this slice because the restricted executor cannot install new packages reliably. Code is dependency-free and can be migrated later.
-- Graphics presets adjust render resolution. No PBR textures, shadow maps, imported GLTF assets, full spatial audio, adaptive model, account synchronization, voice assets, server-side score validation or music yet.
-- Input: WASD, mouse or arrows to look, Shift sprint, Ctrl crouch, E interact, F flashlight, Tab inventory, J journal, H hints, Escape pause. Click canvas for mouse lock.
-- All geometry is original and procedurally generated. See ASSET_MANIFEST.md.
+### Rendering
+Three.js 0.188.0, WebGL2, original 3D geometry, instanced scenery, generated albedo and bump maps, physically based materials, environment reflections, emissive machinery, dynamic point/spot lighting, fog, moving dust, animated bulkhead and a faceted original horror entity. EffectComposer adds selective preset-dependent bloom and tone mapping. Shadows are High/Ultra only. Low/Medium limit render scale and effects. Dynamic resolution responds to frame timings; it is not a measured FPS guarantee. Default Medium is recommended to try; select Low if the Ryzen 7 7730U integrated GPU struggles.
 
-### Verification
-`node --test tests/protocol-zero.test.js` — six tests passed in executor.
-JavaScript syntax checks and static HTTP server smoke check performed. Chromium was advertised but the binary behind its launcher was missing; the actual WebGL/visual browser test, gameplay input test and performance measurement could not run. No FPS target is claimed. A browser automation test is included for rerun on a machine with Chromium and Playwright installed; it uses saved checkpoint positions to exercise actual interaction UI and does not substitute for manual movement QA.
-Vite full production build and existing backend not executed in the restricted workspace.
-
-### Next phases
-1. Validate WebGL visuals and input on Ryzen 7 7730U and desktop hardware; fix issues observed. Add first-party audio assets, visible in-world text, improved collision meshes, scene art and motion.
-2. Expand the first mission with physical environmental puzzles; polish cinematic and NEXUS voice/dialogue.
-3. Build CiPher OS email/network/forensics/cryptography workstations and a schema-validated seeded content model; implement remaining seven missions individually.
-4. Integrate legacy JWT backend with migrations for game sessions, attempts, checkpoints, skills, inventory and decisions; harden auth and rate limits, server-side validation.
-5. Implement adaptive mastery, generated mission variants, verified leaderboards and endings after completing and testing campaign.
-6. Performance, accessibility, real browser QA and deployment.
+### Verification and limitations
+- Nine pure mission/collision/waypoint/checkpoint tests, including new evidence and extraction constraints.
+- TypeScript and Vite production build validated, including both HTML entry points.
+- npm audit fixed the eight reported dependency vulnerabilities using available compatible updates and returned zero at verification time. No forced major upgrades.
+- Browser/WebGL visual and real FPS verification could not run because the workspace Chromium executable was unavailable. The optional Python Playwright smoke test exercises menu, task UI and checkpoints; it must be rerun on a machine with Chromium. Manual first-person movement and visual comfort testing still required.
+- Current assets are original procedural geometry and textures, not photorealistic scanned GLTF/UE5 assets. This is a larger first mission, not the eight-mission campaign. Existing authentication and backend code remains separate.
+- Existing repository historically tracks .env and a SQLite database. Treat any real credentials as potentially exposed; remove from tracking and rotate privately before public deployment.

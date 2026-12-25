@@ -16,10 +16,16 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function GameEntry() {\n  useEffect(() => { window.location.replace("/protocol-zero/index.html"); }, []);\n  return <main style={{ background: "#070b0e", color: "#dbe6e7", minHeight: "100vh", padding: 32 }}>Opening Protocol: Zero… <a href="/protocol-zero/index.html">Enter game</a></main>;\n}\n\nexport default function App() {
+function GameEntry() {
+  useEffect(() => { window.location.replace("/protocol-zero/index.html"); }, []);
+  return <main style={{ background: "#070b0e", color: "#dbe6e7", minHeight: "100vh", padding: 32 }}>Opening Protocol: Zero… <a href="/protocol-zero/index.html">Enter game</a></main>;
+}
+
+export default function App() {
   return (
     <Routes>
-      <Route path="/" element={<GameEntry />} />\n      <Route path="/legacy" element={<LandingPage />} />
+      <Route path="/" element={<GameEntry />} />
+      <Route path="/legacy" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/home" element={<HomePage />} />

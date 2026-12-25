@@ -1,18 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import {
-  Shield,
-  Star,
-  Swords,
-  Target,
-  Trophy,
-  Clock,
-  Medal,
-  Activity,
-  Coins,
-} from "lucide-react";
-import { fetchProfile, getStoredUser, getErrorMessage } from "@/services/api";
+import { fetchProfile, getStoredUser } from "@/services/api";
 import type { UserProfile } from "@/types";
 import { ProfileSidebar } from "@/components/profile/ProfileSidebar";
 import { OperatorCard } from "@/components/profile/OperatorCard";
@@ -307,3 +296,4 @@ export default function ProfilePage() {
     </motion.main>
   );
 }
+
