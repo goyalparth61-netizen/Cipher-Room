@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {STAGES,stageLocations,sectorBounds} from './campaign.js';
+import {createAtmosphere} from './cinematic.js';
+import {STAGES,stageLocations,sectorBounds,campaignPositionValid} from './campaign.js';
 
 // Seven streamed original environments. Materials from the base facility are shared;
 // sector-owned buffers and textures are explicitly released on transfer.
@@ -8,7 +9,7 @@ export function createCampaignScene(stage,{materials:M,geoms,environment,entity}
  if(!info||!loc||!b)throw new Error('Invalid campaign scene');
  const accent=new THREE.Color(info.color),darkAccent=accent.clone().multiplyScalar(.25);
  scene.background=new THREE.Color(0x071018);scene.fog=new THREE.FogExp2(new THREE.Color(0x0b141d).lerp(accent,.045),.035);
- scene.environment=environment;scene.environmentIntensity=.30;
+ scene.environment=environment;scene.environmentIntensity=.43;
  const ownedMaterials=[],ownedGeometries=[],ownedTextures=[],instances=new Map();
  const ownMat=mat=>{ownedMaterials.push(mat);return mat};
  const ownGeom=g=>{ownedGeometries.push(g);return g};
@@ -121,26 +122,28 @@ export function createCampaignScene(stage,{materials:M,geoms,environment,entity}
  // Atmosphere, dynamic lighting and sector-specific ambient color.
  scene.add(new THREE.HemisphereLight(0xc8e8ed,0x25313b,1.5),new THREE.AmbientLight(0x5f798d,.24));
  const point=(color,power,x,y,z,dist)=>{const l=new THREE.PointLight(color,power,dist,2);l.position.set(x,y,z);scene.add(l);return l};
- point(info.color,38,0,height-.65,2.6,13);point(info.color,32,loc.clue.x,height-.5,loc.clue.z,11);point(0xb0dff1,36,loc.console.x,height-.42,loc.console.z,13);
+ point(0xff3525,34,0,height-.65,2.6,13);point(info.color,48,loc.clue.x,height-.5,loc.clue.z,11);point(0x9ddfff,45,loc.console.x,height-.42,loc.console.z,13);
  const emergency=point(0xff4636,28,0,height-.5,b.end+1.4,11);
  const keyLight=new THREE.SpotLight(0xbbdeef,46,22,.67,.66,2);keyLight.position.set(0,height-.38,4.4);keyLight.target.position.set(0,.8,mid);keyLight.shadow.normalBias=.03;keyLight.shadow.bias=-.0003;scene.add(keyLight,keyLight.target);
  const flash=new THREE.SpotLight(0xe4f9ff,0,14,.35,.55,2);scene.add(flash,flash.target);
  const dustPositions=new Float32Array(550*3);let seed=stage*9991;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);for(let i=0;i<550;i++){dustPositions[i*3]=(random()-.5)*half*1.8;dustPositions[i*3+1]=.3+random()*(height-.5);dustPositions[i*3+2]=b.end+random()*len}
  const dustGeo=ownGeom(new THREE.BufferGeometry());dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPositions,3));const dustMat=ownMat(new THREE.PointsMaterial({color:accent,size:.025,transparent:true,opacity:.40,depthWrite:false,blending:THREE.AdditiveBlending}));const dust=new THREE.Points(dustGeo,dustMat);scene.add(dust);
+ const atmosphere=createAtmosphere(scene,[[half,height,b.back,b.end]]);
  const shadow=entity.clone(true);shadow.visible=false;shadow.position.set(0,0,b.end+4.0);scene.add(shadow);
  // Objective marker is physically positioned over the active object, not a screenshot.
  const markerMat=ownMat(new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.8,depthWrite:false}));
  const marker=new THREE.Mesh(ownGeom(new THREE.TorusGeometry(.22,.024,8,28)),markerMat);marker.position.set(loc.clue.x,2.16,loc.clue.z);scene.add(marker);
  function update(cam,dir,state,settings,now,config){
+  atmosphere.update(now,settings,config);
   const target=!state.clueRead?loc.clue:!state.challengeSolved?loc.console:loc.exit;
   marker.position.set(target.x,target.y+.85+(config.reducedMotion?0:Math.sin(now*.003)*.06),target.z+.05);marker.lookAt(cam.x,cam.y,cam.z);marker.visible=!state.complete;
   const c=state.challengeSolved?0x6bf0b7:0xff604a;off.color.setHex(c);off.emissive.setHex(c);
   emergency.color.setHex(state.challengeSolved?0x42dba6:0xff4636);emergency.intensity=(state.pulse??1)*(state.challengeSolved?20:28);
-  flash.position.set(cam.x,cam.y,cam.z);flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);flash.intensity=state.flash?90:0;
+  flash.position.set(cam.x,cam.y,cam.z);flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);flash.intensity=state.flash?130:0;
   if(keyLight.castShadow!==settings.shadows||keyLight.shadow.mapSize.x!==settings.shadow){keyLight.castShadow=settings.shadows;keyLight.shadow.map?.dispose();keyLight.shadow.map=null;keyLight.shadow.mapSize.set(settings.shadow,settings.shadow);keyLight.shadow.needsUpdate=true;}
   dust.geometry.setDrawRange(0,Math.min(settings.dust,550));dust.rotation.y=config.reducedMotion?0:Math.sin(now*.0001)*.018;
-  shadow.visible=!!state.silhouette;shadow.position.x=config.reducedMotion?0:Math.sin(now*.005)*.17;
+  shadow.visible=!!state.silhouette;const sx=cam.x+dir[0]*3,sz=cam.z+dir[2]*3;if(state.silhouette&&campaignPositionValid(stage,sx,sz)){shadow.position.set(sx,0,sz);shadow.rotation.y=Math.atan2(cam.x-sx,cam.z-sz)}else{shadow.position.set(config.reducedMotion?0:Math.sin(now*.005)*.17,0,b.end+4.0)}
  }
- function dispose(){scene.traverse(o=>{if(o.isInstancedMesh)o.dispose()});ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());ownedGeometries.forEach(g=>g.dispose());keyLight.shadow.map?.dispose();scene.clear()}
+ function dispose(){atmosphere.dispose();scene.traverse(o=>{if(o.isInstancedMesh)o.dispose()});ownedMaterials.forEach(m=>m.dispose());ownedTextures.forEach(t=>t.dispose());ownedGeometries.forEach(g=>g.dispose());keyLight.shadow.map?.dispose();scene.clear()}
  return {scene,update,dispose};
 }

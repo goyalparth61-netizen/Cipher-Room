@@ -101,3 +101,36 @@ test('all seven additional Three.js scenes construct, accept a render-state upda
   }
  }finally{for(const m of Object.values(materials))m.dispose();for(const g of Object.values(geoms))g.dispose();globalThis.document=original;}
 });
+
+import {INTRO,STORY_BEATS,controlVector,markerPosition} from '../protocol-zero/experience.js';
+import {guideRoute,waypoint} from '../protocol-zero/collision.js';
+import {createAtmosphere,createViewModel} from '../protocol-zero/cinematic.js';
+test('first-person controls use camera-relative normalized movement',()=>{
+ assert.deepEqual(controlVector(new Set(['KeyW']),0),{x:0,z:-1,forward:1,side:0});
+ const diagonal=controlVector(new Set(['KeyW','KeyD']),0);assert.ok(Math.abs(Math.hypot(diagonal.x,diagonal.z)-1)<1e-8);
+ const turn=controlVector(new Set(['KeyW']),Math.PI/2);assert.ok(turn.x>.99&&Math.abs(turn.z)<1e-8);
+});
+test('world marker projects ahead, hides behind the player, and follows yaw',()=>{
+ const cam={x:0,y:1.6,z:0,yaw:0,pitch:0};
+ assert.deepEqual(markerPosition(cam,{x:0,y:1.6,z:-5}),{x:50,y:50});
+ assert.equal(markerPosition(cam,{x:0,y:1.6,z:5}),null);
+ const left=markerPosition(cam,{x:-1,y:1.6,z:-5});assert.ok(left.x<50);
+ assert.ok(Math.abs(markerPosition({...cam,yaw:Math.PI/2},{x:5,y:1.6,z:0}).x-50)<1e-8);
+});
+test('navigation guidance returns walkable routes for every mission',()=>{
+ for(let stage=1;stage<=8;stage++){
+  const s=startStage(newState(),stage),cam={...stageSpawn(stage),y:1.64},wp=waypoint(s,cam),route=guideRoute(s,cam,wp);
+  assert.ok(route.length,STAGES[stage-1].title);
+  assert.ok(route.every(p=>validPosition(p.x,p.z,s.unlocked,stage)));
+  const end=route.at(-1);assert.ok(Math.hypot(end.x-wp.x,end.z-wp.z)<2.1);
+ }
+});
+test('cinematic story covers all eight missions and equipment/atmosphere update on CPU',()=>{
+ assert.equal(INTRO.length,5);assert.equal(STORY_BEATS.length,8);
+ const scene=new THREE.Scene(),fx=createAtmosphere(scene,[[5,3.35,6,-6]]);
+ fx.update(100,{bloom:true},{reducedMotion:false,reducedFlashing:false});
+ assert.ok(scene.children.length);fx.dispose();assert.equal(scene.children.length,0);
+ const vm=createViewModel();vm.update({pitch:.3},{flash:true,moving:2},{reducedMotion:false},100,1.7);
+ assert.ok(vm.root.children.length>10);assert.equal(vm.camera.aspect,1.7);
+ vm.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
+});

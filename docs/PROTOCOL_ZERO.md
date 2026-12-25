@@ -1,5 +1,5 @@
 # CiPher Room — Protocol: Zero
-## Eight-mission campaign v1.0.0
+## Cinematic experience v1.1
 The original authentication/profile portal remains available at /legacy. The game is the default entry and is now a separately bundled Vite page at /protocol-zero/index.html.
 
 ### Windows / VS Code
@@ -40,3 +40,10 @@ Three.js 0.188.0, WebGL2, original 3D geometry, instanced scenery, generated alb
 - Browser/WebGL visual and real FPS verification could not run because the workspace Chromium executable was unavailable. The optional Python Playwright smoke test covers UI interactions across all eight stages using saved checkpoints; it must be run on a machine with Chromium. Manual first-person movement and visual comfort testing still required.
 - Current assets are original procedural geometry and textures, not photorealistic scanned GLTF/UE5 assets. This is an eight-mission original stylized campaign, not a photorealistic AAA production. Existing authentication and backend code remains separate.
 - Existing repository historically tracks .env and a SQLite database. Treat any real credentials as potentially exposed; remove from tracking and rotate privately before public deployment.
+
+### v1.1 experience update
+The lobby is rebuilt from the supplied hero and logo files with animated background movement, particles, a red-lit title and responsive mission navigation. The main menu no longer renders the world continuously; WebGL starts only upon entering a campaign. Story mode opens with five skippable story cards and a click-to-start briefing before the countdown begins. All sectors now include animated security cameras, overhead cable geometry, translucent lighting shafts, and stylized wet-floor highlights. The player has a camera-mounted flashlight/gloved equipment model with movement sway; this is procedural art, not photorealistic assets.
+ 
+Controls: WASD movement, mouse look, E or captured left-click interact, Space jump, Shift sprint, Ctrl crouch, F/right-click flashlight, Tab inventory, J journal, H hint, Esc pause/release. Arrow keys and held mouse-drag offer mouse-capture fallback. A blue world marker, route-aware compass and minimap guide movement around collision constraints. Objective text changes at every stage. Existing campaign saves and puzzle mechanics remain compatible.
+ 
+Assets are bundled locally; no external image hotlinks. The source images are user-provided. CPU tests cover all missions and the new controls, marker projection, route and cinematic object construction. A real GPU browser check and actual Ryzen integrated GPU performance are still unverified.

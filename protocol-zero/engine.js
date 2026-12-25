@@ -1,11 +1,12 @@
 import * as THREE from 'three';
+import {createAtmosphere,createViewModel} from './cinematic.js';
 import {createCampaignScene} from './campaign-scenes.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
-import {direction,LOCATIONS} from './collision.js';
+import {direction,LOCATIONS,validPosition as walkable} from './collision.js';
 export {direction,validPosition} from './collision.js';
 const {Vector3,Matrix4,Quaternion,Euler,Color}=THREE;
 const presets={
@@ -58,25 +59,25 @@ class Batcher{
 }
 export class Renderer{
  constructor(canvas){
-  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.background=new Color(0x050c10);this.scene.fog=new THREE.FogExp2(0x101e26,.045);
+  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.background=new Color(0x050c10);this.scene.fog=new THREE.FogExp2(0x101623,.042);
   this.camera=new THREE.PerspectiveCamera(66,1,.06,70);
   this.renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
-  this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.18;
+  this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
   this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.renderer.shadowMap.enabled=false;this.renderer.shadowMap.autoUpdate=false;
   const pmrem=new THREE.PMREMGenerator(this.renderer),envScene=new RoomEnvironment();
-  this.envTarget=pmrem.fromScene(envScene,.065);this.scene.environment=this.envTarget.texture;this.scene.environmentIntensity=.32;envScene.dispose();pmrem.dispose();
+  this.envTarget=pmrem.fromScene(envScene,.065);this.scene.environment=this.envTarget.texture;this.scene.environmentIntensity=.46;envScene.dispose();pmrem.dispose();
   this.geoms=geometry();const metalTex=textures('metal'),floorTex=textures('floor');
   this.materials={
-    floor:mat(0x738188,.66,.38,{...floorTex,bumpScale:.025}),
-    metal:mat(0x687d83,.65,.45,{...metalTex,bumpScale:.024}),
-    panel:mat(0x334b54,.44,.61,{...metalTex,bumpScale:.026}),
+    floor:mat(0x606971,.83,.23,{...floorTex,bumpScale:.025}),
+    metal:mat(0x64747e,.78,.32,{...metalTex,bumpScale:.024}),
+    panel:mat(0x293940,.60,.45,{...metalTex,bumpScale:.026}),
     dark:mat(0x14252e,.56,.48),rubber:mat(0x101b20,.05,.83),steel:mat(0x82959b,.82,.33,{...metalTex,bumpScale:.014}),
     bronze:mat(0x7f5938,.52,.42),yellow:mat(0xcf953e,.22,.47),
     cyan:glow(0x59e6d1,2.4),cold:glow(0x9ce9ff,2),red:glow(0xff3b35,2.4),amber:glow(0xffb253,1.8),green:glow(0x48ffb3,2.5),
     glass:new THREE.MeshPhysicalMaterial({color:0x4c818e,metalness:.13,roughness:.17,transparent:true,opacity:.31,depthWrite:false})
   };
-  this.buildWorld();this.addLights();this.createDust();this.createDynamic();this.desiredScale=.85;this.activePreset='';this.lastRender=performance.now();this.average=16.7;this.frameCount=0;this.width=0;this.height=0;
+  this.buildWorld();this.addLights();this.atmosphere=createAtmosphere(this.scene,[[5,3.35,6,-6],[1.6,3.05,-6,-13.8],[5,3.9,-13.8,-25.7]]);this.viewModel=createViewModel();this.createDust();this.createDynamic();this.desiredScale=.85;this.activePreset='';this.lastRender=performance.now();this.average=16.7;this.frameCount=0;this.width=0;this.height=0;
   this.composer=new EffectComposer(this.renderer);
   this.renderPass=new RenderPass(this.scene,this.camera);this.composer.addPass(this.renderPass);this.campaignView=null;this.currentStage=1;
   this.bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.64,.55,.84);this.composer.addPass(this.bloom);this.composer.addPass(new OutputPass());
@@ -168,12 +169,12 @@ export class Renderer{
   signage(['AUTHORIZED EQUIPMENT','KEYCARD','B-01 ACCESS CREDENTIAL'], -3.25,.74,-1.185,.48,.21);
  }
  addLights(){
-  const scene=this.scene;scene.add(new THREE.HemisphereLight(0xa8dcea,0x26313c,1.35));
+  const scene=this.scene;scene.add(new THREE.HemisphereLight(0xc6dfff,0x291b24,1.55));
   const ambient=new THREE.AmbientLight(0x507e91,.32);scene.add(ambient);
   const point=(color,intensity,x,y,z,distance=10)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light};
-  point(0x50d6e9,23,-3.7,2.9,1.0,11);point(0x8bdcff,30,3.45,2.9,-1.4,11);
-  this.emergency=point(0xff382c,28,0,2.8,-5.12,9);
-  point(0x52eebc,19,0,2.75,-10.4,10);point(0x56b9ec,30,-3.2,3.25,-18.1,12);point(0x61e1cb,24,3.2,3.3,-22,12);
+  point(0xff3425,46,-3.7,2.9,1.0,11);point(0x52bdff,44,3.45,2.9,-1.4,11);point(0xcce9ff,19,0,2.9,3.5,8);
+  this.emergency=point(0xff2618,45,0,2.8,-5.12,9);
+  point(0xff3125,23,0,2.75,-10.4,10);point(0x56b9ec,46,-3.2,3.25,-18.1,12);point(0xff3022,38,3.2,3.3,-22,12);
   this.shadowLight=new THREE.SpotLight(0xa5d9e7,48,17,Math.PI/5,.65,2);this.shadowLight.position.set(1.1,3.05,4.7);this.shadowLight.target.position.set(1,1.1,-4.5);this.shadowLight.shadow.mapSize.set(1024,1024);this.shadowLight.shadow.bias=-.0003;this.shadowLight.shadow.normalBias=.025;scene.add(this.shadowLight,this.shadowLight.target);
   this.flash=new THREE.SpotLight(0xe4f9ff,0,13,.34,.53,2);scene.add(this.flash,this.flash.target);
  }
@@ -215,12 +216,13 @@ export class Renderer{
   const dir=direction(cam.yaw,cam.pitch);this.camera.position.set(cam.x,cam.y,cam.z);this.camera.lookAt(cam.x+dir[0],cam.y+dir[1],cam.z+dir[2]);
   const stage=state.stage||1;
   if(stage!==this.currentStage){this.campaignView?.dispose();this.campaignView=null;this.currentStage=stage;if(stage>1)this.campaignView=createCampaignScene(stage,{materials:this.materials,geoms:this.geoms,environment:this.scene.environment,entity:this.entity});this.renderPass.scene=this.campaignView?.scene||this.scene;this.renderer.shadowMap.needsUpdate=true;}
-  if(this.campaignView){this.campaignView.update(cam,dir,state,this.settings,now,config);if(this.settings.shadows)this.renderer.shadowMap.needsUpdate=true;if(this.settings.bloom)this.composer.render();else this.renderer.render(this.campaignView.scene,this.camera);return;}
-  this.emergency.intensity=(state.pulse??1)*28;this.flash.position.copy(this.camera.position);this.flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);this.flash.intensity=state.flash?85:0;
+  if(this.campaignView){this.campaignView.update(cam,dir,state,this.settings,now,config);if(this.settings.shadows)this.renderer.shadowMap.needsUpdate=true;if(this.settings.bloom)this.composer.render();else this.renderer.render(this.campaignView.scene,this.camera);this.drawEquipment(cam,config,state,now);return;}
+  this.emergency.intensity=(state.pulse??1)*45;this.flash.position.copy(this.camera.position);this.flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);this.flash.intensity=state.flash?130:0;
   this.card.visible=!state.card;this.cardGlow.intensity=config.reducedFlashing?1.4:1.4+Math.sin(now*.0025)*.38;
   let moved=false;for(const {group,side,led} of this.doors){const c=state.unlocked?0x48ffb3:0xff3b35;led.material.color.setHex(c);led.material.emissive.setHex(c);const x=side*(state.unlocked?1.7:.52);if(Math.abs(group.position.x-x)>.004){group.position.x+=(x-group.position.x)*.16;moved=true}}
   if(moved&&this.settings.shadows)this.renderer.shadowMap.needsUpdate=true;this.dust.rotation.y=config.reducedMotion?0:Math.sin(now*.00010)*.025;
-  this.entity.visible=!!state.silhouette;this.entity.position.z=cam.z<-13.9?-23.7:-11.0;this.entity.position.x=config.reducedMotion?0:Math.sin(now*.007)*.11;
-  if(this.settings.bloom)this.composer.render();else this.renderer.render(this.scene,this.camera);
+  this.entity.visible=!!state.silhouette;const apparition={x:cam.x+dir[0]*3,z:cam.z+dir[2]*3};if(state.silhouette&&walkable(apparition.x,apparition.z,state.unlocked,1)){this.entity.position.set(apparition.x,0,apparition.z);this.entity.rotation.y=Math.atan2(cam.x-apparition.x,cam.z-apparition.z)}else{this.entity.position.z=cam.z<-13.9?-23.7:-11.0;this.entity.position.x=config.reducedMotion?0:Math.sin(now*.007)*.11;}
+  this.atmosphere.update(now,this.settings,config);if(this.settings.bloom)this.composer.render();else this.renderer.render(this.scene,this.camera);this.drawEquipment(cam,config,state,now);
  }
+ drawEquipment(cam,config,state,now){const vm=this.viewModel;vm.update(cam,state,config,now,this.camera.aspect);const old=this.renderer.autoClear;this.renderer.autoClear=false;this.renderer.clearDepth();this.renderer.render(vm.scene,vm.camera);this.renderer.autoClear=old;}
 }
