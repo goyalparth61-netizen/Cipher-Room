@@ -1,5 +1,5 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
@@ -16,10 +16,10 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-export default function App() {
+function GameEntry() {\n  useEffect(() => { window.location.replace("/protocol-zero/index.html"); }, []);\n  return <main style={{ background: "#070b0e", color: "#dbe6e7", minHeight: "100vh", padding: 32 }}>Opening Protocol: Zero… <a href="/protocol-zero/index.html">Enter game</a></main>;\n}\n\nexport default function App() {
   return (
     <Routes>
-      <Route path="/" element={<LandingPage />} />
+      <Route path="/" element={<GameEntry />} />\n      <Route path="/legacy" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/signup" element={<SignupPage />} />
       <Route path="/home" element={<HomePage />} />

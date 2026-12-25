@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#070b0e"><title>CiPher Room — Protocol: Zero</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="world" aria-label="Interactive 3D containment facility"></canvas>
+<div class="vignette" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
+<div id="error" class="modal hidden"><div class="panel"><h2>Simulation offline</h2><p>This game needs WebGL 2. Enable hardware acceleration or use a compatible desktop browser.</p><a href="/legacy">Return to original CiPher Room</a></div></div>
+<section id="menu" class="screen menu">
+  <div class="menu-top"><span class="brand-mark">◈</span><span>CiPher // Interactive</span><div class="line"></div><span class="live"><i></i> FACILITY SIGNAL ACTIVE</span></div>
+  <div class="hero"><div class="eyebrow"><span></span> CONTAINMENT LOG 2097 / 001</div><h1>CiPher<br><em>ROOM</em><span class="reg">_</span></h1><div class="subtitle">P R O T O C O L : &nbsp; Z E R O</div><p class="tagline">Hack. Survive. Escape.</p>
+  <nav aria-label="Game menu"><button id="newGame"><span>New game</span><small>01</small></button><button id="continueGame"><span>Continue</span><small>02</small></button><button id="training"><span>Training simulation</span><small>03</small></button><button id="hardcore"><span>Hardcore mode</span><small>04</small></button><button id="settingsMenu"><span>Settings</span><small>05</small></button><button id="credits"><span>Credits</span><small>06</small></button></nav>
+  <p class="content-warning">Psychological horror · sudden sounds and flashing lights<br>Adjust intensity or disable scares in Settings.</p></div>
+  <aside class="menu-right"><div class="sector">S E C T O R &nbsp; 0 1</div><div class="sector-label">CONTAINMENT<br>CHAMBER</div><div class="signal"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="alert">▰ LOCKDOWN IN EFFECT</div></aside>
+  <footer><span>CIЯ / BUILD 0.1.0</span><span>PRE-RELEASE · FIRST PLAYABLE</span><a href="/legacy">LEGACY PORTAL ↗</a></footer>
+</section>
+<section id="intro" class="screen intro hidden"><div class="intro-center"><div class="eyebrow">N E X U S / I D E N T I T Y</div><h2 id="introText"></h2><p id="introSub">ACQUIRING SUBJECT SIGNATURE</p><button class="small-btn" id="skip">Skip cinematic [Space]</button></div></section>
+<section id="hud" class="screen hidden">
+  <div class="hud-top"><div class="objective"><div class="eyebrow"><i></i> MISSION 01 / THE AWAKENING</div><h2 id="objective">Recover maintenance access.</h2><p id="objectiveDesc"></p></div><div class="timer"><small>DELETION PROTOCOL</small><strong id="clock">60:00</strong><div class="timer-bar"><div id="timeFill"></div></div></div></div>
+  <div id="crosshair">+</div><div id="interaction" class="hidden"></div><div id="subtitle" aria-live="polite"></div>
+  <div class="hud-bottom"><div class="meters"><div class="meter"><span>STAMINA</span><div><i id="stamina"></i></div></div><div class="meter"><span>FLASHLIGHT</span><div><i id="battery"></i></div></div></div><div class="controls">WASD MOVE &nbsp; · &nbsp; E INTERACT &nbsp; · &nbsp; F LIGHT &nbsp; · &nbsp; TAB INVENTORY &nbsp; · &nbsp; J JOURNAL &nbsp; · &nbsp; ESC PAUSE</div><div class="zone">S01 <span>●</span><br><small>CONTAINMENT</small></div></div>
+</section>
+<div id="overlay" class="modal hidden"><div id="overlayPanel" class="panel"></div></div>
+<div id="terminal" class="modal hidden"><div class="os"><div class="os-header"><span><i></i> CiPher OS <small> / MAINTENANCE STATION B-01</small></span><button class="small-btn" id="closeTerminal">DISCONNECT ×</button></div><div class="os-body"><aside><span class="os-label">WORKSPACE</span><p class="active">▸ Terminal</p><p>◈ Virtual filesystem</p><hr><span class="os-label">INCIDENT NOTES</span><p>Access is stored in a hidden directory. Investigate before unlocking.</p><p>Commands affect only this fictional machine.</p></aside><div class="shell"><div id="terminalOutput" role="log" aria-live="polite"></div><form id="terminalForm"><label id="prompt" for="command">subject@b01:~$</label><input id="command" autocomplete="off" spellcheck="false" aria-label="Terminal command"><button aria-label="Run command">↵</button></form></div></div><footer><span>● SIMULATION ISOLATED</span><span id="osStatus">ACCESS CONTROL / LOCKED</span></footer></div></div>
+<div id="scare" class="hidden" aria-hidden="true">SIGNAL<br>COMPROMISED</div>
+<div id="toast" role="status"></div>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
