@@ -1,8 +1,9 @@
+import {campaignDefaults,migrateCampaign} from './campaign.js';
 // Pure, deterministic mission model. The virtual terminal never executes host commands.
 export const SAVE_KEY='cipher.protocol-zero.save.v1';
-export const DEFAULT_SETTINGS={graphics:'Medium',sensitivity:1,volume:.45,horror:'Moderate',jumpscare:true,reducedMotion:false,reducedFlashing:false,subtitles:true};
+export const DEFAULT_SETTINGS={graphics:'Medium',sensitivity:1,volume:.45,horror:'Moderate',jumpscare:true,reducedMotion:false,reducedFlashing:false,subtitles:true,voiceGuidance:true};
 export function seedCode(seed){return String(1000+((Math.imul(seed|0,1664525)+1013904223)>>>0)%9000)}
-export function newState(mode='story',seed=Date.now()>>>0){return {version:1,mode,seed,seconds:3600,card:false,read:false,unlocked:false,relayVerified:false,complete:false,failed:false,hints:0,attempts:0,flash:false,battery:100,stamina:100,x:0,z:3.75,yaw:0,pitch:0,cwd:'/home/subject',evidence:[],elapsed:0}}
+export function newState(mode='story',seed=Date.now()>>>0){return campaignDefaults({version:1,mode,seed,seconds:3600,card:false,read:false,unlocked:false,relayVerified:false,complete:false,failed:false,hints:0,attempts:0,flash:false,battery:100,stamina:100,x:0,z:3.75,yaw:0,pitch:0,cwd:'/home/subject',evidence:[],elapsed:0})}
 export const RELAY_LOG = Object.freeze([
   {time:'02:07:12',source:'192.0.2.14',account:'maintenance',event:'LOGIN OK'},
   {time:'02:09:48',source:'192.0.2.91',account:'service',event:'DENIED'},
@@ -50,5 +51,5 @@ export function runCommand(state,input){const s={...state,evidence:[...state.evi
 }
 export function finish(s){return s.unlocked&&s.relayVerified&&!s.failed?{...s,complete:true}:s}
 export function tick(s,dt){if(s.complete||s.failed)return s;const n={...s,elapsed:s.elapsed+dt};if(n.mode!=='training'){n.seconds=Math.max(0,n.seconds-dt);if(n.seconds===0)n.failed=true}return n}
-export function loadSave(storage){try{const s=JSON.parse(storage.getItem(SAVE_KEY));if(!s||s.version!==1||!Number.isFinite(s.seconds)||!Number.isFinite(s.seed)||!Number.isFinite(s.x)||!Number.isFinite(s.z)||!Array.isArray(s.evidence)||!['story','training','hardcore'].includes(s.mode))return null;return {...s,relayVerified:s.relayVerified===true}}catch{return null}}
+export function loadSave(storage){try{const s=JSON.parse(storage.getItem(SAVE_KEY));if(!s||s.version!==1||!Number.isFinite(s.seconds)||!Number.isFinite(s.seed)||!Number.isFinite(s.x)||!Number.isFinite(s.z)||!Array.isArray(s.evidence)||!['story','training','hardcore'].includes(s.mode))return null;return migrateCampaign({...s,relayVerified:s.relayVerified===true})}catch{return null}}
 export function save(storage,state){try{storage.setItem(SAVE_KEY,JSON.stringify(state))}catch{/* Storage may be disabled */}}

@@ -17,3 +17,37 @@ body[data-screen=game] .vignette{background:radial-gradient(ellipse at 50% 46%,t
 @media(max-height:720px){.hero h1{font-size:clamp(70px,13vh,120px)}.hero nav button{padding:8px 12px}.mission-progress{top:150px}}
 @media(max-width:720px){#waypointHud{top:29%;min-width:0;padding:8px;gap:6px}.objective{max-width:65vw;padding:9px}.objective h2{font-size:18px}.objective p{font-size:11px}.mission-progress{left:18px;top:150px}.hud-top{left:12px;right:12px}.os aside{display:none}.controls-intro{padding:10px;font-size:11px;min-width:82vw}}
 .objective .eyebrow{gap:9px;flex-wrap:wrap;letter-spacing:.09em;font-size:10px}.objective .eyebrow #objectiveStep{background:none;width:auto;height:auto;color:#f5c889;font-size:10px;letter-spacing:.08em}
+/* Full campaign interface: mission map, sector transfer, evidence and practical workstations. */
+.campaign-status{font:11px/1.5 monospace;letter-spacing:.065em;color:#b2d8c9;margin:15px 0 0}.menu .content-warning{margin-top:8px}
+.hero nav button{padding-block:10px}.hero .tagline{margin-bottom:19px}
+.objective .eyebrow #missionLabel{display:inline;width:auto;height:auto;background:none;color:#b5f5df;font:inherit;letter-spacing:.10em}
+.objective .eyebrow #objectiveStep{padding-left:5px;opacity:.82;white-space:nowrap}
+.mini-map-frame{margin:18px 0 0 auto;padding:6px 7px 7px;width:130px;background:#071318cc;border:1px solid #4b77766b;box-shadow:0 10px 40px #0006}.mini-map-frame small{font-size:9px!important;color:#a3c6c0!important;text-align:left;letter-spacing:.065em;display:block;margin:3px 0 6px}.mini-map-frame canvas{width:114px;height:126px;display:block}
+.zone #sectorNumber{color:#e1ede8}
+#overlayPanel.wide-panel{max-width:860px;width:min(860px,95vw)}
+.mission-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:22px}
+.mission-card{display:flex;flex-direction:column;text-align:left;background:linear-gradient(130deg,#18282c,#0b1418);border:1px solid #405f60;padding:15px 16px;min-height:127px;transition:border-color .15s,background .15s}
+.mission-card:hover,.mission-card:focus-visible{border-color:#a8e8cc;background:linear-gradient(130deg,#254641,#0d2024)}
+.mission-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin-bottom:13px;font:11px monospace;color:#99dec9}.mission-card-top b{font-size:20px;letter-spacing:-.05em}.mission-card-top i{font-style:normal;font-size:9px;color:#95b1aa}
+.mission-card>strong{font-size:18px;letter-spacing:-.015em;color:#e2f0e9}.mission-card>small{font:11px monospace;color:#b4cbbe;margin-top:7px}.mission-card>p{margin:6px 0 0;font-size:11px;color:#7e9b99}
+.campaign-list{list-style:none;padding:0;margin:13px 0;display:grid;gap:5px}.campaign-list li{display:flex;gap:12px;align-items:center;border-bottom:1px solid #284043;padding:10px 5px;color:#9bb1ad;font-size:13px}.campaign-list li>b{font:14px monospace;color:#a5d5c5}.campaign-list li span{flex:1;min-width:0}.campaign-list li small{display:block;font:10px/1.6 monospace;color:#7c9996}.campaign-list li i{font:10px monospace;color:#8da3a0;font-style:normal;text-align:right}.campaign-list li.done{color:#b2f4ce}.campaign-list li.done i{color:#acecca}.campaign-list li.current{color:#f4d29a;border-color:#8f774d}
+.briefing-next{background:linear-gradient(120deg,#28484355,#101e2488);border-left:2px solid #b7f0d7;padding:20px 20px 17px;margin:20px 0}.briefing-next h3{font-size:25px;letter-spacing:-.04em;margin:12px 0}.briefing-next p{margin:8px 0}.briefing-next small{font:10px monospace;letter-spacing:.12em;color:#b6cfc2}
+.dossier-story{background:#0a171d;border:1px solid #35575b;border-left:3px solid #e8bc78;padding:18px;line-height:1.8!important;color:#dbe8df!important}
+.challenge-group{display:grid;gap:9px}#challengeForm h3,.challenge-group h3{font-size:13px;font-family:monospace;color:#b9dcd1;letter-spacing:.025em;margin:16px 0 10px}
+.dossier-reference{border:1px solid #476568;background:#0b181f;margin:15px 0;padding:11px 15px;color:#b7d7ca;font-size:13px}.dossier-reference summary{cursor:pointer;font:bold 12px monospace;color:#b9eed7}
+.dossier-reference p{border-top:1px solid #345157;margin:11px 0 0;padding:10px 0 0;font-size:13px}
+.choice-list{display:grid;gap:7px}.choice-list.compact{grid-template-columns:repeat(2,minmax(0,1fr))}
+.panel .challenge-option{display:flex;align-items:flex-start;justify-content:flex-start;gap:11px;padding:11px 13px;border:1px solid #304a4e;background:#0c181e;color:#d2e5df;text-align:left;cursor:pointer;border-radius:2px}
+.panel .challenge-option:hover,.panel .challenge-option:has(input:checked){border-color:#86c5b4;background:#1c332f}.panel .challenge-option input{margin-top:4px;flex-shrink:0}
+.challenge-option span{min-width:0;flex:1}.challenge-option strong{display:block;font-size:13px;font-weight:600;overflow-wrap:anywhere}.challenge-option small{display:block;font-size:11px;color:#9eb7af;margin-top:5px;line-height:1.4}
+.hash-reference{display:block;overflow-wrap:anywhere;font:12px/1.65 monospace;padding:13px;background:#081722;border:1px solid #50726c;color:#c8f6df}
+.cipher-display{background:#081a20;border:1px solid #507771;min-height:97px;display:grid;gap:12px;padding:14px 16px;margin:12px 0}.cipher-display small{color:#86ada3;font:10px monospace;letter-spacing:.08em}.cipher-display strong{font:600 clamp(15px,3vw,22px) monospace;letter-spacing:.04em;color:#e2f7ec;overflow-wrap:anywhere}
+.panel .range-row{justify-content:space-between;font:12px monospace}.panel .range-row input{max-width:250px;width:55%}.range-row output{font:bold 16px monospace;color:#b2f1d8}
+.panel .phrase-label{display:grid;gap:10px;border:0;font:12px monospace}.phrase-label input{border:1px solid #587b79;background:#091820;color:#d5f7e9;padding:11px;font:15px monospace;width:100%}
+.sequence-option{text-align:left;white-space:normal;padding:10px!important}.sequence-queue{min-height:70px;padding:12px 12px 12px 40px;border:1px dashed #587c73;background:#102422}.sequence-queue li{color:#c3e5d8;padding:7px;font-size:13px}
+.challenge-lock{border:1px solid #9b6748;background:#3b271b22;padding:18px;margin:18px 0;color:#ffcc9c}.challenge-lock.ok{border-color:#5b9b7e;background:#21433733;color:#bdf3c9}
+.result-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:20px 0}.result-grid>div{border:1px solid #3e5b5b;background:#0d1b20;padding:13px 12px;display:grid;gap:8px}.result-grid small{font:9px monospace;color:#91afa7;letter-spacing:.04em}.result-grid strong{font:600 clamp(18px,3vw,28px) monospace;color:#dbf9e6}
+.rank-label{color:#e9c07f;border-left:2px solid #e7bf7b;background:#bf965315;padding:12px;font:600 15px monospace;letter-spacing:.05em}
+.results-list{max-height:255px;overflow:auto}
+@media(max-height:720px){.hero nav button{padding-block:6px}.hero .campaign-status{margin-top:9px}.hero .content-warning{margin-top:4px}.menu .tagline{margin-bottom:10px}.mini-map-frame{margin-top:8px}}
+@media(max-width:700px){.mini-map-frame{display:none}.mission-grid{grid-template-columns:1fr}.choice-list.compact{grid-template-columns:1fr}.result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero nav button{padding-block:8px}.campaign-status{margin:8px 0 0}}

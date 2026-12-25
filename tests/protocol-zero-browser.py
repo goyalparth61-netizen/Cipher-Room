@@ -56,7 +56,66 @@ with sync_playwright() as p:
     page.locator('#relayClose').click()
     checkpoint(0,-23.7,0)
     page.keyboard.press('e')
-    assert 'Containment escaped.' in page.locator('#overlayPanel').inner_text()
+    page.locator('#enterSector').wait_for(state='visible')
+    page.locator('#enterSector').click()
+    sectors=[
+        (2,-4.3,-1.2,4.2,-9.9,-16),
+        (3,4.6,-2.2,-4.6,-12.6,-19),
+        (4,-4.1,-2.7,4,-10.9,-17),
+        (5,4.4,-3.2,-4.3,-14.3,-21),
+        (6,-4.1,-2.8,4.3,-12.1,-18),
+        (7,4.5,-2.8,-4.35,-13.6,-20),
+        (8,-4.7,-3.4,4.6,-15.2,-23),
+    ]
+    def choose(name, *values):
+        for value in values:
+            page.locator(f'[name="{name}"][value="{value}"]').check()
+    for stage,cx,cz,tx,tz,end in sectors:
+        checkpoint(cx,cz+1.5,0)
+        page.keyboard.press('e')
+        page.locator('#dossierAccept').click()
+        checkpoint(tx,tz+1.5,0)
+        page.screenshot(path=str(OUT/f'sector-{stage}.png'))
+        page.keyboard.press('e')
+        page.locator('#challengeSubmit').wait_for(state='visible')
+        if stage==2:
+            choose('message','B')
+            choose('indicators','domain','urgency','credentials')
+        elif stage==3:
+            choose('host','192.0.2.52')
+        elif stage==4:
+            choose('file','E-17')
+        elif stage==5:
+            phrases={'TRUST NO SIGNAL','RESTORE HUMAN CONTROL','VERIFY EVERY CLAIM','EVIDENCE BEFORE TRUST'}
+            for shift in range(26):
+                page.locator('#cipherShift').evaluate("(el,v)=>{el.value=v;el.dispatchEvent(new Event('input'))}",shift)
+                phrase=page.locator('#cipherPreview').inner_text()
+                if phrase in phrases:
+                    page.locator('#decodedPhrase').fill(phrase)
+                    break
+            else:
+                raise AssertionError('No valid decoded phrase')
+        elif stage==6:
+            choose('patches','parameter','server','encode')
+        elif stage==7:
+            for action in ['isolate','preserve','recover','verify']:
+                page.locator(f'[data-action="{action}"]').click()
+        elif stage==8:
+            choose('proofs','auth','hash')
+            choose('decision','isolate')
+        page.locator('#challengeSubmit').click()
+        assert 'Verification accepted' in page.locator('#challengeFeedback').inner_text()
+        page.locator('#challengeClose').click()
+        checkpoint(0,end+2,0)
+        page.keyboard.press('e')
+        if stage<8:
+            page.locator('#enterSector').click()
+        else:
+            page.get_by_role('heading',name='A SECOND CHANCE').wait_for()
+            page.screenshot(path=str(OUT/'ending.png'))
+    page.locator('#endingMenu').click()
+    page.locator('#missionSelect').click()
+    assert page.locator('.mission-card').count()==8
     assert not errors,errors
-    print('PASS: cinematic menu, WebGL, keycard, terminal, relay, extraction and completion')
+    print('PASS: menu, WebGL, all eight mission UIs, checkpoints, final ending and mission selection')
     browser.close()

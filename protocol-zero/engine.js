@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createCampaignScene} from './campaign-scenes.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -77,7 +78,7 @@ export class Renderer{
   };
   this.buildWorld();this.addLights();this.createDust();this.createDynamic();this.desiredScale=.85;this.activePreset='';this.lastRender=performance.now();this.average=16.7;this.frameCount=0;this.width=0;this.height=0;
   this.composer=new EffectComposer(this.renderer);
-  this.composer.addPass(new RenderPass(this.scene,this.camera));
+  this.renderPass=new RenderPass(this.scene,this.camera);this.composer.addPass(this.renderPass);this.campaignView=null;this.currentStage=1;
   this.bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.64,.55,.84);this.composer.addPass(this.bloom);this.composer.addPass(new OutputPass());
  }
  buildWorld(){
@@ -212,6 +213,9 @@ export class Renderer{
   const w=Math.max(1,this.canvas.clientWidth),h=Math.max(1,this.canvas.clientHeight),ratio=Math.min(window.devicePixelRatio||1,this.desiredScale);
   if(w!==this.width||h!==this.height||Math.abs(ratio-(this.ratio||0))>.01){this.width=w;this.height=h;this.ratio=ratio;this.renderer.setPixelRatio(ratio);this.renderer.setSize(w,h,false);this.composer.setPixelRatio(ratio);this.composer.setSize(w,h);this.camera.aspect=w/h;this.camera.updateProjectionMatrix();}
   const dir=direction(cam.yaw,cam.pitch);this.camera.position.set(cam.x,cam.y,cam.z);this.camera.lookAt(cam.x+dir[0],cam.y+dir[1],cam.z+dir[2]);
+  const stage=state.stage||1;
+  if(stage!==this.currentStage){this.campaignView?.dispose();this.campaignView=null;this.currentStage=stage;if(stage>1)this.campaignView=createCampaignScene(stage,{materials:this.materials,geoms:this.geoms,environment:this.scene.environment,entity:this.entity});this.renderPass.scene=this.campaignView?.scene||this.scene;this.renderer.shadowMap.needsUpdate=true;}
+  if(this.campaignView){this.campaignView.update(cam,dir,state,this.settings,now,config);if(this.settings.shadows)this.renderer.shadowMap.needsUpdate=true;if(this.settings.bloom)this.composer.render();else this.renderer.render(this.campaignView.scene,this.camera);return;}
   this.emergency.intensity=(state.pulse??1)*28;this.flash.position.copy(this.camera.position);this.flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);this.flash.intensity=state.flash?85:0;
   this.card.visible=!state.card;this.cardGlow.intensity=config.reducedFlashing?1.4:1.4+Math.sin(now*.0025)*.38;
   let moved=false;for(const {group,side,led} of this.doors){const c=state.unlocked?0x48ffb3:0xff3b35;led.material.color.setHex(c);led.material.emissive.setHex(c);const x=side*(state.unlocked?1.7:.52);if(Math.abs(group.position.x-x)>.004){group.position.x+=(x-group.position.x)*.16;moved=true}}
