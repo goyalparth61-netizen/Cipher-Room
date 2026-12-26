@@ -1,3 +1,4 @@
+import {CompatibilityView} from './compat.js';
 import {nextCommand,goal,walkPlan,walkStep,coachTip} from './coach.js';
 let walking=null;
 import {INTRO,STORY_BEATS,controlVector,markerPosition} from './experience.js';
@@ -27,7 +28,7 @@ function lockPointer(){if(screen==='game'&&!overlayKind&&!document.pointerLockEl
 function unlockPointer(){if(document.pointerLockElement===canvas)document.exitPointerLock()}
 function closeOverlay(){overlayKind='';show('overlay',false);show('terminal',false);keys.clear();if(screen==='game'&&state.mode!=='training')lockPointer()}
 function start(mode,restore=false,stage=1,practice=false){
- if(!renderer){try{renderer=new Renderer(canvas)}catch(err){console.error(err);show('error',true);return}}
+ if(!renderer){try{renderer=canvas.getContext('webgl2',{powerPreference:'high-performance'})?new Renderer(canvas):new CompatibilityView(canvas)}catch(err){console.error(err);show('error',true);return}}
  initAudio();state=restore?{...saved}:newState(mode);if(!restore&&(practice||stage>1))state=startStage(state,stage,practice);
  if(!restore&&stage===1){state.yaw=-.53;state.pitch=-.045;state.flash=true;}
  syncCam();lastStep=-1;route=[];routeKey='';nextScare=state.elapsed+28;scareUntil=0;overlayKind='';show('overlay',false);show('terminal',false);checkpoint();
