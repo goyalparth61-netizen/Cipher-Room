@@ -134,3 +134,20 @@ test('cinematic story covers all eight missions and equipment/atmosphere update 
  assert.ok(vm.root.children.length>10);assert.equal(vm.camera.aspect,1.7);
  vm.scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});
 });
+
+import {walkPlan,walkStep,goal,nextCommand} from '../protocol-zero/coach.js';
+test('guided walking reaches every required station in order without crossing walls',()=>{
+ for(let stage=1;stage<=8;stage++){
+ const s=startStage(newState(),stage),cam={...stageSpawn(stage),y:1.64};
+ for(const flag of stage===1?['card','unlocked','relayVerified','complete']:['clueRead','challengeSolved','complete']){
+ const plan=walkPlan(s,cam);let result;
+ for(let i=0;i<1500;i++){result=walkStep(s,cam,plan,1/60);assert.ok(validPosition(cam.x,cam.z,s.unlocked,s.stage));if(result!=='walking')break}
+ assert.equal(result,'ready',stage+' '+goal(s).label+' '+JSON.stringify(cam));s[flag]=true;
+ }
+ }
+});
+test('guided terminal takes four actions and respects the physical card',()=>{
+ let s=newState();assert.equal(nextCommand(s)[1],'');s.card=true;
+ for(let i=0;i<4;i++){const cmd=nextCommand(s)[1];s=runCommand(s,cmd).state;if(cmd==='ls -a')s.listed=true}
+ assert.ok(s.unlocked);
+});

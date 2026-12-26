@@ -33,7 +33,7 @@ export function waypoint(state,cam){
 
 // Collision-aware route for the guided HUD. Shortest walkable grid path, never
 // a teleport; the player always remains in control of movement.
-export function guideRoute(state,cam,target=waypoint(state,cam)){
+export function guideRoute(state,cam,target=waypoint(state,cam),smooth=true){
  const step=.45,valid=(x,z)=>validPosition(x,z,state.unlocked,state.stage),dist=(x,z)=>Math.hypot(x-target.x,z-target.z);
  const direct=(a,b)=>{const n=Math.max(1,Math.ceil(Math.hypot(a.x-b.x,a.z-b.z)/.18));for(let i=1;i<=n;i++){const t=i/n;if(!valid(a.x+(b.x-a.x)*t,a.z+(b.z-a.z)*t))return false;}return true;};
  if(dist(cam.x,cam.z)<1.65&&target.key!=='bulkhead')return [];
@@ -53,7 +53,7 @@ export function guideRoute(state,cam,target=waypoint(state,cam)){
  }
  if(!end||closest>2.1)return [];
  const reverse=[];while(end){reverse.push({x:end.x*step,y:.30,z:end.z*step});end=end.parent;}
- const path=reverse.reverse();
+ const path=reverse.reverse();if(!smooth)return path;
  // Smooth the first segment only when a swept collider check permits it.
  let next=0;for(let i=1;i<path.length;i++){if(!direct(cam,path[i]))break;next=i;}
  return path.slice(next);

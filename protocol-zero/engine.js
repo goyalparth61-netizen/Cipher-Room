@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {createAtmosphere,createViewModel} from './cinematic.js';
+import {goal} from './coach.js';
+import {createAtmosphere,createViewModel,buildScanner} from './cinematic.js';
 import {createCampaignScene} from './campaign-scenes.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
@@ -59,10 +60,10 @@ class Batcher{
 }
 export class Renderer{
  constructor(canvas){
-  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.background=new Color(0x050c10);this.scene.fog=new THREE.FogExp2(0x101623,.042);
+  this.canvas=canvas;this.scene=new THREE.Scene();this.scene.background=new Color(0x050c10);this.scene.fog=new THREE.FogExp2(0x101623,.029);
   this.camera=new THREE.PerspectiveCamera(66,1,.06,70);
   this.renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'high-performance'});
-  this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.32;
+  this.renderer.outputColorSpace=THREE.SRGBColorSpace;this.renderer.toneMapping=THREE.ACESFilmicToneMapping;this.renderer.toneMappingExposure=1.02;
   this.renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   this.renderer.shadowMap.enabled=false;this.renderer.shadowMap.autoUpdate=false;
   const pmrem=new THREE.PMREMGenerator(this.renderer),envScene=new RoomEnvironment();
@@ -77,10 +78,10 @@ export class Renderer{
     cyan:glow(0x59e6d1,2.4),cold:glow(0x9ce9ff,2),red:glow(0xff3b35,2.4),amber:glow(0xffb253,1.8),green:glow(0x48ffb3,2.5),
     glass:new THREE.MeshPhysicalMaterial({color:0x4c818e,metalness:.13,roughness:.17,transparent:true,opacity:.31,depthWrite:false})
   };
-  this.buildWorld();this.addLights();this.atmosphere=createAtmosphere(this.scene,[[5,3.35,6,-6],[1.6,3.05,-6,-13.8],[5,3.9,-13.8,-25.7]]);this.viewModel=createViewModel();this.createDust();this.createDynamic();this.desiredScale=.85;this.activePreset='';this.lastRender=performance.now();this.average=16.7;this.frameCount=0;this.width=0;this.height=0;
+  this.buildWorld();this.addLights();this.atmosphere=createAtmosphere(this.scene,[[5,3.35,6,-6],[1.6,3.05,-6,-13.8],[5,3.9,-13.8,-25.7]]);this.viewModel=createViewModel();this.scan=buildScanner();this.createDust();this.createDynamic();this.desiredScale=.85;this.activePreset='';this.lastRender=performance.now();this.average=16.7;this.frameCount=0;this.width=0;this.height=0;
   this.composer=new EffectComposer(this.renderer);
   this.renderPass=new RenderPass(this.scene,this.camera);this.composer.addPass(this.renderPass);this.campaignView=null;this.currentStage=1;
-  this.bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.64,.55,.84);this.composer.addPass(this.bloom);this.composer.addPass(new OutputPass());
+  this.bloom=new UnrealBloomPass(new THREE.Vector2(1,1),.25,.32,1.16);this.composer.addPass(this.bloom);this.composer.addPass(new OutputPass());
  }
  buildWorld(){
   const scene=this.scene,M=this.materials,G=this.geoms,batch=new Batcher(scene,G);
@@ -169,10 +170,10 @@ export class Renderer{
   signage(['AUTHORIZED EQUIPMENT','KEYCARD','B-01 ACCESS CREDENTIAL'], -3.25,.74,-1.185,.48,.21);
  }
  addLights(){
-  const scene=this.scene;scene.add(new THREE.HemisphereLight(0xc6dfff,0x291b24,1.55));
+  const scene=this.scene;scene.add(new THREE.HemisphereLight(0xc6dfff,0x291b24,.85));
   const ambient=new THREE.AmbientLight(0x507e91,.32);scene.add(ambient);
   const point=(color,intensity,x,y,z,distance=10)=>{const light=new THREE.PointLight(color,intensity,distance,2);light.position.set(x,y,z);scene.add(light);return light};
-  point(0xff3425,46,-3.7,2.9,1.0,11);point(0x52bdff,44,3.45,2.9,-1.4,11);point(0xcce9ff,19,0,2.9,3.5,8);
+  point(0xff3425,19,-3.7,2.9,1.0,11);point(0x52bdff,28,3.45,2.9,-1.4,11);point(0xcce9ff,19,0,2.9,3.5,8);
   this.emergency=point(0xff2618,45,0,2.8,-5.12,9);
   point(0xff3125,23,0,2.75,-10.4,10);point(0x56b9ec,46,-3.2,3.25,-18.1,12);point(0xff3022,38,3.2,3.3,-22,12);
   this.shadowLight=new THREE.SpotLight(0xa5d9e7,48,17,Math.PI/5,.65,2);this.shadowLight.position.set(1.1,3.05,4.7);this.shadowLight.target.position.set(1,1.1,-4.5);this.shadowLight.shadow.mapSize.set(1024,1024);this.shadowLight.shadow.bias=-.0003;this.shadowLight.shadow.normalBias=.025;scene.add(this.shadowLight,this.shadowLight.target);
@@ -216,8 +217,11 @@ export class Renderer{
   const dir=direction(cam.yaw,cam.pitch);this.camera.position.set(cam.x,cam.y,cam.z);this.camera.lookAt(cam.x+dir[0],cam.y+dir[1],cam.z+dir[2]);
   const stage=state.stage||1;
   if(stage!==this.currentStage){this.campaignView?.dispose();this.campaignView=null;this.currentStage=stage;if(stage>1)this.campaignView=createCampaignScene(stage,{materials:this.materials,geoms:this.geoms,environment:this.scene.environment,entity:this.entity});this.renderPass.scene=this.campaignView?.scene||this.scene;this.renderer.shadowMap.needsUpdate=true;}
+  this.scan(this.renderPass.scene,goal(state),state.trail||[],cam,now,config.reducedMotion);
   if(this.campaignView){this.campaignView.update(cam,dir,state,this.settings,now,config);if(this.settings.shadows)this.renderer.shadowMap.needsUpdate=true;if(this.settings.bloom)this.composer.render();else this.renderer.render(this.campaignView.scene,this.camera);this.drawEquipment(cam,config,state,now);return;}
-  this.emergency.intensity=(state.pulse??1)*45;this.flash.position.copy(this.camera.position);this.flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);this.flash.intensity=state.flash?130:0;
+  this.emergency.intensity=(state.pulse??1)*21;this.flash.position.copy(this.camera.position);this.flash.target.position.set(cam.x+dir[0]*10,cam.y+dir[1]*10,cam.z+dir[2]*10);this.flash.intensity=state.flash?55:0;
+  this.card.rotation.y=config.reducedMotion?0:now*.0008;
+  this.card.position.y=1.22+(config.reducedMotion?0:.06*Math.sin(now*.003));this.card.rotation.x=.48;
   this.card.visible=!state.card;this.cardGlow.intensity=config.reducedFlashing?1.4:1.4+Math.sin(now*.0025)*.38;
   let moved=false;for(const {group,side,led} of this.doors){const c=state.unlocked?0x48ffb3:0xff3b35;led.material.color.setHex(c);led.material.emissive.setHex(c);const x=side*(state.unlocked?1.7:.52);if(Math.abs(group.position.x-x)>.004){group.position.x+=(x-group.position.x)*.16;moved=true}}
   if(moved&&this.settings.shadows)this.renderer.shadowMap.needsUpdate=true;this.dust.rotation.y=config.reducedMotion?0:Math.sin(now*.00010)*.025;

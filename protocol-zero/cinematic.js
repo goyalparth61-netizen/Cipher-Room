@@ -68,3 +68,29 @@ export function createViewModel(){
  mesh(new THREE.BoxGeometry(.045,.018,.06),button,.25,-.086,-.81);
  return {scene,camera,root,update(cam,state,config,now,aspect){camera.aspect=aspect;camera.updateProjectionMatrix();const move=config.reducedMotion?0:(state.moving||0)*.009;root.position.set(.03+Math.sin(now*.012)*move,-.07+Math.cos(now*.024)*move,0);root.rotation.set(-cam.pitch*.065,Math.sin(now*.007)*move,-.04);glass.emissiveIntensity=state.flash?2.2:.1;root.visible=true;}};
 }
+
+// Shared, movable scanner. The floor lights mark the approach to the active station.
+export function buildScanner(){
+ const root=new THREE.Group(), beacon=new THREE.Group();root.add(beacon);
+ const light=new THREE.MeshBasicMaterial({color:0x57edff,toneMapped:false,transparent:true,opacity:.9});
+ const ring=new THREE.TorusGeometry(.29,.009,6,46,Math.PI*1.48);
+ for(let i=0;i<2;i++){const m=new THREE.Mesh(ring,light);m.scale.setScalar(1+i*.18);beacon.add(m)}
+ const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.115),light);beacon.add(shard);
+ const marks=new THREE.InstancedMesh(new THREE.BoxGeometry(.14,.012,.052),light,32);
+ marks.frustumCulled=false;root.add(marks);
+ const tmp=new THREE.Object3D();
+ return function(scene,point,path,cam,now,reduce){
+ if(root.parent!==scene)scene.add(root);
+ const t=reduce?0:now*.001;
+ beacon.position.set(point.x,point.y+.57+.055*Math.sin(t*2),point.z+.08);
+ beacon.lookAt(cam.x,cam.y,cam.z);beacon.children[0].rotation.z=t;beacon.children[1].rotation.z=3-t;
+ shard.rotation.y=t*1.7;shard.scale.y=1.35;
+ let n=0;
+ for(let i=0;i<path.length&&n<32;i+=2){
+ const p=path[i],q=path[i+1]||point;
+ tmp.position.set(p.x,.078,p.z);tmp.rotation.y=Math.atan2(q.x-p.x,q.z-p.z);
+ tmp.scale.setScalar(reduce?1:1+.4*Math.sin(i*.5-t*5));tmp.updateMatrix();marks.setMatrixAt(n++,tmp.matrix);
+ }
+ marks.count=n;marks.instanceMatrix.needsUpdate=true;
+ };
+}
