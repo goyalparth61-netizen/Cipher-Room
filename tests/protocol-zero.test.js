@@ -151,3 +151,11 @@ test('guided terminal takes four actions and respects the physical card',()=>{
  for(let i=0;i<4;i++){const cmd=nextCommand(s)[1];s=runCommand(s,cmd).state;if(cmd==='ls -a')s.listed=true}
  assert.ok(s.unlocked);
 });
+
+import {coachTip} from '../protocol-zero/coach.js';
+test('English objective, terminal and puzzle coaching is available for every mission',()=>{
+ let s=newState();assert.match(nextCommand(s)[0],/First collect/);s.card=true;
+ for(let i=0;i<4;i++){const [hint,cmd]=nextCommand(s);assert.match(hint,/^(Show|Open|Read|Token)/);s=runCommand(s,cmd).state;if(cmd==='ls -a')s.listed=true}
+ assert.match(nextCommand(s)[0],/Door unlocked/);
+ for(let stage=1;stage<=8;stage++){const m=startStage(newState(),stage);assert.match(coachTip(m),/^(Select|Look|Match|Set|First)/);assert.match(goal(m).action,/^(Collect|Read|Open|Inspect)/)}
+});

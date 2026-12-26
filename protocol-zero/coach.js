@@ -3,18 +3,18 @@ import {challengeFor,stageLocations} from './campaign.js';
 import {LOCATIONS,guideRoute,validPosition} from './collision.js';
 
 export function nextCommand(s){
- if(!s.card)return ['Pehle crate se keycard lo.',''];
- if(s.unlocked)return ['Door khul gaya. Ab tunnel se IR-02 tak jao.',''];
- if(s.read)return ['Token mil gaya. Ab door unlock karo.','unlock '+seedCode(s.seed)];
- if(s.cwd==='/home/subject/.maintenance')return ['File padho aur apna access token dekho.','cat access.txt'];
- if(s.cwd!=='/home/subject')return ['Home folder mein wapas jao.','cd'];
- if(!s.listed)return ['Chhupe hue folders dikhao.','ls -a'];
- return ['Dot se shuru hone wala folder kholo.','cd .maintenance'];
+ if(!s.card)return ['First collect the keycard from the crate.',''];
+ if(s.unlocked)return ['Door unlocked. Follow the tunnel to IR-02.',''];
+ if(s.read)return ['Token recovered. Unlock the door.','unlock '+seedCode(s.seed)];
+ if(s.cwd==='/home/subject/.maintenance')return ['Read the file to reveal your access token.','cat access.txt'];
+ if(s.cwd!=='/home/subject')return ['Return to the home directory.','cd'];
+ if(!s.listed)return ['Show hidden files and folders.','ls -a'];
+ return ['Open the hidden maintenance directory.','cd .maintenance'];
 }
 export function goal(s){
- if(s.stage>1){const p=stageLocations(s.stage);return !s.clueRead?{...p.clue,id:'clue',action:'Evidence padho'}:!s.challengeSolved?{...p.console,id:'challenge',action:'Puzzle kholo'}:{...p.exit,id:'exit',action:'Gate kholo'};}
+ if(s.stage>1){const p=stageLocations(s.stage);return !s.clueRead?{...p.clue,id:'clue',action:'Read evidence'}:!s.challengeSolved?{...p.console,id:'challenge',action:'Open puzzle'}:{...p.exit,id:'exit',action:'Open gate'};}
  const id=!s.card?'card':!s.unlocked?'terminal':!s.relayVerified?'relay':'exit';
- return {...LOCATIONS[id],id,action:{card:'Keycard uthao',terminal:'Computer kholo',relay:'Login records dekho',exit:'Gate kholo'}[id]};
+ return {...LOCATIONS[id],id,action:{card:'Collect keycard',terminal:'Open terminal',relay:'Inspect login records',exit:'Open gate'}[id]};
 }
 export function walkPlan(s,cam){
  const dest=goal(s);
@@ -35,12 +35,12 @@ export function walkStep(s,cam,plan,dt){
  cam.x=x;cam.z=z;return 'walking';
 }
 export function coachTip(s){
- return [null,'Jis source ke DENIED ke baad LOGIN OK aaya, uska IP select karo.',
- 'Sender mein nexu5 dekho. Fake domain, urgency aur credentials ke teen boxes tick karo.',
- '17 denied logins aur 870 MB transfer wali row ka host select karo.',
- 'Reference ke saare digits match karo. E-17 ko dhyaan se dekho.',
- s.stage===5?'Slider ko '+challengeFor(s).shift+' par lao. Preview mein jo phrase dikhe use neeche likho.':'',
- 'Parameterized queries, server authorization aur output encoding select karo.',
- 'Pehle isolate, phir preserve, phir recover, phir verify. Galti ho to Reset queue dabao.',
- 'Authentication record aur matching digest select karo. ARES ka faisla tumhara hai.'][s.stage];
+ return [null,'Select the source IP with denied attempts followed by LOGIN OK.',
+ 'Look for nexu5 in the sender address. Check the fake domain, urgency, and credential request.',
+ 'Select the host with 17 denied logins and an 870 MB transfer.',
+ 'Match every digit of the reference digest. Examine E-17 carefully.',
+ s.stage===5?'Set the slider to '+challengeFor(s).shift+'. Type the decoded phrase shown in the preview into the field below.':'',
+ 'Select parameterized queries, server authorization, and output encoding.',
+ 'First isolate, then preserve, recover, and verify. Use Reset queue if you make a mistake.',
+ 'Select the authentication record and matching digest. The fate of ARES is your choice.'][s.stage];
 }

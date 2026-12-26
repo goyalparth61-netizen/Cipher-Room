@@ -8,10 +8,10 @@
 <body>
 <canvas id="world" aria-label="Interactive 3D containment facility"></canvas>
 <div class="vignette" aria-hidden="true"></div><div class="grain" aria-hidden="true"></div>
-<div id="error" class="modal hidden"><div class="panel"><h2>Simulation offline</h2><p>This game needs WebGL 2. Enable hardware acceleration or use a compatible desktop browser.</p><a href="/legacy">Return to original CiPher Room</a></div></div>
+<div id="error" class="modal hidden"><div class="panel"><h2>Simulation offline</h2><p>This game needs WebGL 2. Enable hardware acceleration or use a compatible desktop browser.</p><a href="./index.html">Restart game</a></div></div>
 <section id="menu" class="screen menu">
   <div class="menu-art" aria-hidden="true"></div><div class="menu-shade" aria-hidden="true"></div><div class="menu-sweep" aria-hidden="true"></div><div class="embers" aria-hidden="true"></div>
-  <header class="lobby-header"><a class="lobby-brand" href="./index.html"><img src="./assets/logo.webp" alt="CiPher Room logo"><span>CIPHER <b>ROOM</b></span></a><nav aria-label="Main navigation"><button class="active" id="homeNav">Home</button><button id="aboutNav">About</button><button id="features">Features</button><button id="missionSelect">Missions</button><button id="helpMenu">How to play</button><button id="settingsMenu">Settings</button></nav><a class="portal-link" href="/login">Login</a></header>
+  <header class="lobby-header"><a class="lobby-brand" href="./index.html"><img src="./assets/logo.webp" alt="CiPher Room logo"><span>CIPHER <b>ROOM</b></span></a><nav aria-label="Main navigation"><button class="active" id="homeNav">Home</button><button id="aboutNav">About</button><button id="features">Features</button><button id="missionSelect">Missions</button><button id="helpMenu">How to play</button><button id="settingsMenu">Settings</button></nav><button class="portal-link" id="shareGame">Share game</button></header>
   <main class="lobby-main">
     <div class="lobby-status"><i></i> ARES SYSTEM ONLINE</div>
     <h1 class="lobby-title" aria-label="Cipher Room"><span>CIPHER</span><em>ROOM</em></h1>
@@ -23,7 +23,7 @@
     <p id="campaignStatus" class="campaign-status">Eight missions · story campaign</p>
   </main>
   <aside class="mission-protocol"><small>MISSION PROTOCOL / 001</small><h3>Infiltrate. Investigate. Escape.</h3><span>TIME LIMIT</span><strong>60:00</strong><p>Start with How to play if you are new.</p></aside>
-  <footer class="lobby-footer"><span>CiPher Interactive · v1.2</span><span>Psychological horror · adjust scares in Settings</span><button id="credits">Credits</button></footer>
+  <footer class="lobby-footer"><span>CiPher Interactive · v1.3</span><span>Psychological horror · adjust scares in Settings</span><button id="credits">Credits</button></footer>
 </section>
 <section id="intro" class="screen intro hidden"><div class="intro-art"></div><div class="intro-center"><div class="eyebrow" id="introChapter">PROTOCOL ZERO / CLASSIFIED</div><h2 id="introText"></h2><p id="introSub"></p><div class="intro-progress"><i id="introProgress"></i></div><button class="small-btn" id="skip">Proceed to briefing [Space]</button></div></section>
 <section id="hud" class="screen hidden"><button id="coach"></button>

@@ -26,3 +26,38 @@ body:has(#overlay:not(.hidden)) #coach,body:has(#terminal:not(.hidden)) #coach{d
 @media(max-height:560px){#menu{overflow:auto}.lobby-pillars,.mission-protocol{display:none}}
 .reduced *{animation:none!important}
 @media(prefers-reduced-motion:reduce){.lobby-title,#overlayPanel,.os{animation:none!important}}
+
+/* Analog signal separation: only brief, low-contrast slices move; the base
+   artwork remains readable. No full-screen strobes or layout changes. */
+.lobby-main .lobby-title{position:relative;isolation:isolate;animation:none}
+.lobby-title::before,.lobby-title::after{
+ content:"";position:absolute;inset:0;pointer-events:none;background:inherit;
+ opacity:0;will-change:transform,clip-path,opacity;
+}
+.lobby-title::before{filter:drop-shadow(-4px 0 #26d8f8);animation:signal-cyan 7.4s infinite}
+.lobby-title::after{filter:drop-shadow(4px 0 #f23545);animation:signal-red 7.4s infinite}
+@keyframes signal-cyan{
+ 0%,19%,24%,61%,66%,100%{opacity:0;transform:none;clip-path:inset(0 0 100% 0)}
+ 20%,22%{opacity:.68;transform:translateX(-7px);clip-path:inset(26% 0 63% 0)}
+ 63%,64%{opacity:.6;transform:translateX(5px);clip-path:inset(62% 0 27% 0)}
+}
+@keyframes signal-red{
+ 0%,20%,25%,62%,67%,100%{opacity:0;transform:none;clip-path:inset(100% 0 0 0)}
+ 21%,23%{opacity:.58;transform:translateX(7px);clip-path:inset(42% 0 48% 0)}
+ 64%,65%{opacity:.6;transform:translateX(-5px);clip-path:inset(74% 0 17% 0)}
+}
+.menu::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+ background:linear-gradient(transparent 48%,#4bd8ee0d 49%,#4bd8ee15 50%,transparent 51%);
+ background-size:100% 180px;opacity:.42;animation:signal-scan 12s linear infinite}
+@keyframes signal-scan{to{background-position:0 180px}}
+.portal-link{background:#17080bd9;white-space:nowrap}
+.portal-link:hover,.portal-link:focus-visible{background:#3b1014;color:#fff}
+.enter-facility:hover,.enter-facility:focus-visible{box-shadow:inset 0 0 24px #fa334c85,0 0 22px #ff344b99,-3px 0 0 #3ad7ef88}
+.share-url{width:100%;padding:12px;background:#07191e;color:#d6f9fc;border:1px solid #437b80;font:14px monospace}
+.reduced .lobby-title::before,.reduced .lobby-title::after,.reduced .menu::after{animation:none;opacity:0}
+@media(prefers-reduced-motion:reduce){
+ .lobby-title::before,.lobby-title::after,.menu::after{animation:none;opacity:0}
+ .enter-facility,.lobby-header nav button{transition:none}
+ .enter-facility:hover{transform:none}
+}
+.reduced .enter-facility{transition:none}.reduced .enter-facility:hover{transform:none}
