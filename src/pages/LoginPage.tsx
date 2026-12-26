@@ -94,7 +94,7 @@ export default function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const response = await loginUser({
+      await loginUser({
         credential: values.credential,
         password: values.password,
       });
@@ -486,3 +486,4 @@ export default function LoginPage() {
     </motion.main>
   );
 }
+

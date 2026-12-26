@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Typewriter from "./Typewriter";
 
@@ -258,15 +258,12 @@ function SceneFacility({ onDone }: { onDone: () => void }) {
 /* ── SCENE 4: Welcome Message ───────────────────────────────── */
 function SceneWelcome({ onDone }: { onDone: () => void }) {
   const [visible, setVisible] = useState(false);
-  const [canExit, setCanExit] = useState(false);
 
   useEffect(() => {
     const t1 = setTimeout(() => setVisible(true), 200);
-    const t2 = setTimeout(() => setCanExit(true), 2000);
     const t3 = setTimeout(onDone, 2500);
     return () => {
       clearTimeout(t1);
-      clearTimeout(t2);
       clearTimeout(t3);
     };
   }, [onDone]);
@@ -342,3 +339,4 @@ export default function EntrySequence({ onComplete }: EntrySequenceProps) {
     </AnimatePresence>
   );
 }
+

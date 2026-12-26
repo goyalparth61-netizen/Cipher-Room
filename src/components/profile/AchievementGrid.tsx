@@ -1,6 +1,5 @@
 import { memo, useMemo } from "react";
 import { motion } from "framer-motion";
-import { Award } from "lucide-react";
 import type { Achievement } from "@/types";
 import { AchievementCard } from "./AchievementCard";
 
@@ -118,3 +117,4 @@ function AchievementGridComponent({ achievements }: AchievementGridProps) {
 }
 
 export const AchievementGrid = memo(AchievementGridComponent);
+

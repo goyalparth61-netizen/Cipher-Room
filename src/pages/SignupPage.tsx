@@ -84,7 +84,6 @@ export default function SignupPage() {
     hasNumber: /\d/.test(passwordValue ?? ""),
   };
 
-  const allPasswordChecksPassed = Object.values(passwordChecks).every(Boolean);
 
   // -------------------------------------------------------------------------
   // Cursor glow follow
@@ -757,3 +756,4 @@ function PasswordCheck({ label, passed }: { label: string; passed: boolean }) {
     </div>
   );
 }
+
